@@ -1,0 +1,25 @@
+{
+  "title": "Commutativity-Free Determinant-Weighted Matrix Sonin–Pólya Bounds for Canonical Systems, Confluent Heun-Type Equations, and Schrödinger Jost Solutions",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "version": "v1.0.0",
+  "license": "MIT",
+  "creators": [
+    {
+      "name": "Sun, Yizhe",
+      "orcid": "0009-0005-6505-5461"
+    }
+  ],
+  "keywords": [
+    "Sonin-Polya theorem",
+    "matrix canonical systems",
+    "matrix Sturm-Liouville equations",
+    "matrix confluent Heun-type equations",
+    "matrix Schrodinger Jost solutions",
+    "Jacobi determinant formula",
+    "Schur complement",
+    "Lean 4",
+    "formal verification"
+  ],
+  "description": "Classical Sonin–Pólya amplitude bounds for w″ + P(t) w = 0 break down for matrix-valued differential equations whenever coefficient matrices fail to commute. We first characterize this obstruction exactly: for frozen positive-definite P and Hermitian Q, R, a local Hermitian quadratic Lyapunov form on (w, w′) has nonpositive dissipation if and only if S + S* = 0, Q = P R, P R = R P, and P S = S P; in particular, naive symmetrization Q = (P R + R P)/2 fails whenever P R ≠ R P. We bypass commutativity completely by combining positive-semidefinite congruence trace dominance (H ⪯ tr(G⁻¹ H) G) with Jacobi's determinant derivative (log det G)′ = tr(G⁻¹ G′), yielding a quadrature-free algebraic integrating factor. For any smooth non-degenerate m × m canonical Hamiltonian system J y′ = −(H₋ + H₊) y (J* = −J, H₋′ ⪯ 0 ⪯ H₊′) with zero commutativity assumptions, both primal (det(H₊ + Λ₋)⁻¹) and dual (det(H₋ + Λ₊)) determinant-weighted energies are globally nonincreasing, yielding primal eigenvalue-product bounds and global weighted matrix Sturm–Liouville monotonicity for both A′ ⪰ 0 and A′ ⪯ 0. For coupled n-channel matrix confluent Heun-type equations ((t² − 1)Ψ′)′ + (t² C² + t Γ − X + t⁻² K)Ψ = 0 on [1, ∞), Schur-complement dominance (Δ − Δ Q⁻¹ Δ ⪰ 0) establishes a unified three-regime Frobenius energy limit and dimension-free O((t² − 1)⁻¹/²) exterior decay. For short-range matrix Schrödinger scattering −w″ + (V_att + V_rep) w = k² w, backward dual monotonicity yields both dimension-free scalar-envelope bounds and commutativity-free determinant bounds for Jost solutions, alongside explicit disclosure of the free-wave factor of 2 and channel-dimension scaling. Every numbered result is formally verified end-to-end in Lean 4 directly from standard Mathlib definitions across five independent kernels, accompanied by a 60-digit FLINT/SymPy companion verification suite."
+}

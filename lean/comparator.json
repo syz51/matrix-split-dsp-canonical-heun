@@ -1,0 +1,27 @@
+{
+  "challenge_module": "Statement",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "MatrixSplitDSP.local_lyapunov_commutator_obstruction",
+    "MatrixSplitDSP.naive_symmetrized_offdiag_obstruction",
+    "MatrixSplitDSP.posSemidef_congruence_trace_bound",
+    "MatrixSplitDSP.matrix_sdsp_determinant_monotonicity_unconditional",
+    "MatrixSplitDSP.matrix_sdsp_dual_det_monotonicity_unconditional",
+    "MatrixSplitDSP.matrix_sdsp_primal_det_eigenvalue_bound",
+    "MatrixSplitDSP.weighted_sl_primal_monotonicity_A_nondecreasing",
+    "MatrixSplitDSP.weighted_sl_primal_monotonicity_A_nonincreasing",
+    "MatrixSplitDSP.psd_mul_inv_mul_le_self",
+    "MatrixSplitDSP.matrix_heun_Q_posDef",
+    "MatrixSplitDSP.matrix_heun_frobenius_E0_limit",
+    "MatrixSplitDSP.matrix_heun_stage1_E0_le",
+    "MatrixSplitDSP.matrix_heun_sdsp_exterior_decay_c2",
+    "MatrixSplitDSP.matrix_schrodinger_jost_envelope_bound_c2",
+    "MatrixSplitDSP.matrix_schrodinger_jost_det_bound_c2"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

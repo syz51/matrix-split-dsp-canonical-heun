@@ -1,0 +1,715 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[margin=1in,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{xurl}
+\usepackage[
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=blue!60!black,
+  urlcolor=blue!60!black,
+  pdftitle={Commutativity-Free Determinant-Weighted Matrix Sonin-Polya Bounds for Canonical Systems, Confluent Heun-Type Equations, and Schrodinger Jost Solutions},
+  pdfauthor={Yizhe Sun},
+  pdfsubject={Matrix Sonin-Polya bounds, matrix canonical systems, weighted matrix Sturm-Liouville equations, matrix confluent Heun-type equations, matrix Schrodinger Jost solutions, Jacobi determinant formula, Schur complement, Lean 4 formal verification},
+]{hyperref}
+\emergencystretch=3em
+\hbadness=10000
+\newcommand{\code}[1]{{\normalfont\small\texttt{#1}}}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\RePart}{\mathrm{Re}\,}
+\newcommand{\tr}{\mathrm{tr}}
+\newcommand{\adj}{\mathrm{adj}}
+\newcommand{\diag}{\mathrm{diag}}
+\newcommand{\Mat}[1]{M_{#1}(\C)}
+\newcommand{\Herm}[1]{\mathcal{H}_{#1}}
+\newcommand{\PSD}[1]{\mathcal{H}_{#1}^{+}}
+\newcommand{\PD}[1]{\mathcal{H}_{#1}^{++}}
+
+\title[Commutativity-Free Matrix Split-DSP Bounds]{Commutativity-Free Determinant-Weighted Matrix Sonin--P{\'o}lya Bounds for Canonical Systems, Confluent Heun-Type Equations, and Schr{\"o}dinger Jost Solutions}
+
+\author{Yizhe Sun}
+\email{syzroy@gmail.com}
+\date{December 8, 2026}
+
+\thanks{Repository: \url{https://github.com/syz51/matrix-split-dsp-canonical-heun}.}
+
+\makeatletter
+\g@addto@macro\@setauthors{%
+  \vspace{-0.55em}%
+  \begin{center}\normalfont\footnotesize\href{mailto:syzroy@gmail.com}{\texttt{syzroy@gmail.com}}\end{center}%
+  \vspace{-0.55em}%
+}
+\makeatother
+
+\subjclass[2020]{Primary 34L40, 34C10; Secondary 34B20, 47E05, 68V20}
+\keywords{Sonin--P{\'o}lya theorem, matrix canonical systems, weighted matrix Sturm--Liouville equations, matrix confluent Heun-type equations, matrix Schr{\"o}dinger Jost solutions, Jacobi determinant formula, Schur complement, Lean~4 formal verification}
+
+\begin{document}
+
+\begin{abstract}
+Classical Sonin--P{\'o}lya amplitude bounds for $w'' + P(t)w = 0$ fail for matrix-valued equations when coefficient matrices do not commute.
+We characterize this obstruction exactly: for frozen positive-definite $P$ and Hermitian $Q, R$, a local Hermitian Lyapunov form on $(w, w')$ has nonpositive dissipation if and only if $S + S^* = 0$, $Q = P R$, $P R = R P$, and $P S = S P$; in particular, naive symmetrization $Q = \frac{1}{2}(PR+RP)$ fails whenever $PR \neq RP$.
+
+We bypass commutativity via positive-semidefinite congruence trace dominance ($H \preceq \RePart\tr(G^{-1}H)\,G$) and Jacobi's formula $(\log \det G)' = \tr(G^{-1} G')$, yielding a quadrature-free algebraic integrating factor.
+For smooth non-degenerate $m \times m$ canonical systems $J y' = -(H_- + H_+) y$ ($J^* = -J$, $H_-' \preceq 0 \preceq H_+'$), primal ($\det(H_+ + \Lambda_-)^{-1}$) and dual ($\det(H_- + \Lambda_+)$) determinant-weighted energies are globally nonincreasing, yielding weighted matrix Sturm--Liouville monotonicity.
+For $n$-channel matrix confluent Heun-type equations, Schur-complement dominance ($\Delta - \Delta Q^{-1}\Delta \succeq 0$) gives a three-regime Frobenius limit and dimension-free $O((t^2-1)^{-1/2})$ decay.
+Backward dual monotonicity also yields scalar-envelope and determinant bounds for matrix Schr{\"o}dinger Jost solutions.
+All numbered results are formally verified in Lean~4 from Mathlib.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and Main Results}\label{sec:intro}
+
+The classical Sonin--P{\'o}lya theorem~\cite[Theorem~7.31.1]{Szego1975} yields elementary non-asymptotic amplitude envelopes for scalar second-order equations $w'' + P(t) w = 0$ with $P(t) > 0$: the primal energy $E(t) = w(t)^2 + w'(t)^2 / P(t)$ is nonincreasing when $P' \ge 0$, whereas the dual energy $F(t) = P(t) w(t)^2 + w'(t)^2$ is nonincreasing when $P' \le 0$.
+When a scalar potential is non-monotone and splits as $P = P_- + P_+$ with $P_-' \le 0 \le P_+'$, $P_- \ge \Lambda$, and $P_+ + \Lambda > 0$, dividing $F(t)$ by $P_+(t) + \Lambda$ cancels the upward drift $P_+' w^2$ algebraically without numerical quadrature, making $\frac{P_+(t_0)+\Lambda}{P_+(t)+\Lambda} F(t)$ nonincreasing.
+
+Extending this split-potential dual Sonin--P{\'o}lya (Split-DSP) mechanism to matrix-valued differential equations—such as canonical Hamiltonian systems $J y' = -H(t) y$, weighted matrix Sturm--Liouville equations $(A(t) w')' + P(t) w = 0$, coupled confluent Heun-type systems, and multi-channel matrix Schr{\"o}dinger scattering—encounters an immediate noncommutative barrier.
+If one tests a local Hermitian quadratic Lyapunov functional $\mathcal{L}(t) = \langle y(t), M(t) y(t)\rangle$ on $y = (w, w')^\top$ along $w'' + P w = 0$ with a matrix weight $R$ replacing the scalar factor $(P_+ + \Lambda)^{-1}$, the off-diagonal dissipation block forces $Q = P R$, which is Hermitian if and only if $[P, R] = 0$.
+In Section~\ref{sec:obstruction}, Proposition~\ref{prop:obstruction} proves that even for frozen coefficients no local Hermitian quadratic form can have nonpositive dissipation off the commuting locus, and that the natural symmetrized ansatz $Q = \frac{1}{2}(PR + RP)$ fails for every noncommuting pair $(P, R)$.
+
+\subsection*{A Quadrature-Free Algebraic Integrating Factor Without Commutativity}
+The main insight of this paper is that scalar division by $P_+ + \Lambda$ has an algebraic, \emph{commutativity-free} matrix counterpart obtained by combining two elementary tools:
+\begin{enumerate}
+  \item \emph{Positive-semidefinite (PSD) congruence trace dominance:} for every $G \in \PD{m}$ and $H \in \PSD{m}$, $H \preceq \RePart\tr(G^{-1} H)\,G$ (Proposition~\ref{prop:obstruction}(3)), requiring zero commutativity between $G$ and $H$;
+  \item \emph{Jacobi's determinant derivative:} $\frac{d}{ds}\det G(s) = \det(G(s))\,\tr(G(s)^{-1} G'(s))$, which integrates the trace rate $\tau(s) := \RePart\tr(G(s)^{-1} G'(s))$ in closed algebraic form as a determinant ratio.
+\end{enumerate}
+Applied to a smooth non-degenerate canonical Hamiltonian system $J y' = -(H_- + H_+) y$ with $J^* = -J$ and $H_-' \preceq 0 \preceq H_+'$, this yields a \emph{quadrature-free algebraic integrating factor}: both the primal determinant-weighted energy $\frac{\det G_+(t_0)}{\det G_+(t)}\langle y(t), H(t) y(t)\rangle$ (Theorem~\ref{thm:canonical}(1)) and the dual determinant-weighted energy $\frac{\det G_-(t)}{\det G_-(t_0)}\langle y(t), J^* H(t)^{-1} J y(t)\rangle$ (Theorem~\ref{thm:canonical}(2)) are globally nonincreasing with \emph{zero commutativity assumptions} among $J, H_-, H_+, H_-', H_+'$.
+
+We emphasize two structural boundaries transparently from the outset:
+\begin{itemize}
+  \item \emph{Smooth $\PD{m}$ scope vs.\ singular canonical systems:} In general spectral theory of canonical systems~\cite{Remling2018,MakarovPoltoratskiZhang2026}, Hamiltonians are frequently $L^1_{\mathrm{loc}}$ curves taking singular or rank-$1$ values ($\det H = 0$), to which determinant integrating factors do not apply. Theorem~\ref{thm:canonical} and Corollary~\ref{cor:weighted-sl} specifically address smooth non-degenerate ($\PD{m}$) Hamiltonian flows and weighted matrix Sturm--Liouville systems where $G_\pm \in \PD{m}$ (and $H \in \PD{m}$ in the dual case) remain strictly positive definite.
+  \item \emph{Trace-over-spectral trade-off and scalar-envelope recovery:} Replacing the optimal spectral ratio $\lambda_{\max}(G^{-1/2} H' G^{-1/2})$ by $\tr(G^{-1} H')$ trades commutativity-freedom and closed-form integration for a trace factor that scales with channel dimension $n$ when $H'$ acts across many channels simultaneously (for instance, $O((1-\varepsilon)^{-n})$ in the general repulsive matrix Schr{\"o}dinger bound Theorem~\ref{thm:schrodinger}(2)). Whenever the increasing block is Loewner-dominated by a fixed reference operator times scalar functions, replacing $\det G$ by a scalar envelope $\alpha(t)$ eliminates dimension dependence completely—as we demonstrate in Theorem~\ref{thm:matrix-heun} (matrix confluent Heun-type exterior decay) and Theorem~\ref{thm:schrodinger}(1) (factorized repulsive matrix Schr{\"o}dinger Jost scattering).
+\end{itemize}
+
+Table~\ref{tab:overview} summarizes the five numbered results established and formally verified in this paper.
+
+\begin{table}[t]
+\centering
+\caption{Summary of the five numbered results established in this paper. Here $\mathcal{D}$ is the $2n \times 2n$ Lyapunov dissipation block matrix~\eqref{eq:lyapunov-D}; $G_+ = H_+ + \Lambda_- \succ 0$ and $G_- = H_- + \Lambda_+ \succ 0$ are the shifted canonical blocks; $F(s) = \langle w, P w\rangle + \langle w', A w'\rangle$ is the weighted Sturm--Liouville energy; $\Delta = Q(1) \succeq 0$, $c_{\min} > 0$ ($C^2 \succeq c_{\min}^2 I_n$), $q_{\max}$ ($Q(t_0) \preceq q_{\max} I_n$), $E_0(t) = \lVert\Psi(t)\rVert^2 + (t^2-1)\langle\Psi'(t), Q(t)^{-1}\Psi'(t)\rangle$, $\alpha(t) = 1 - \frac{2\beta_\Gamma}{t+1} - \frac{\beta_K}{t^2}$, and $\lambda_{\max}$~\eqref{eq:lmax} govern the matrix confluent Heun-type system~\eqref{eq:matrix-heun}; and $k > 0$, $V_{\mathrm{rep}}(x) = \phi(x) B$ (or general $V_{\mathrm{rep}}' \preceq 0$), and $v \in \C^n$ govern the matrix Schr{\"o}dinger Jost system~\eqref{eq:schrodinger-ode}.}
+\label{tab:overview}
+\vspace{-0.4em}
+\scriptsize
+\begin{tabular}{@{}lll@{}}
+\toprule
+Result & Setting / Regime & Main Statement or Non-Asymptotic Bound \\
+\midrule
+Prop.~\ref{prop:obstruction} & Local Lyapunov; PSD congruence & $-\mathcal{D} \succeq 0 \iff S+S^*=0, Q=PR=RP, PS=SP$; $H \preceq \RePart\tr(G^{-1}H)\,G$ \\
+Thm.~\ref{thm:canonical} & Canonical $J y' = -(H_- + H_+) y$ & $\frac{\det G_+(t_0)}{\det G_+(t)}\langle y, H y\rangle \downarrow$; $\frac{\det G_-(t)}{\det G_-(t_0)}\langle y, J^* H^{-1} J y\rangle \downarrow$; $\lVert y(t)\rVert^2$ eig-product \\
+Cor.~\ref{cor:weighted-sl} & Matrix SL $(A w')' + P w = 0$ & $A' \succeq 0$: $\frac{\det G_+(t_0)}{\det G_+(t)} F(t) \le F(t_0)$; $A' \preceq 0$: $\frac{\det G_+(t_0)}{\det G_+(t)}\frac{\det A(t)}{\det A(t_0)} F(t) \le F(t_0)$ \\
+Thm.~\ref{thm:matrix-heun} & Matrix confluent Heun-type~\eqref{eq:matrix-heun} & $Q(t) \succ 0$; $E_0 \to \lVert\Psi(1)\rVert^2$; $\lVert\Psi(t)\rVert^2 \le \frac{\lambda_{\max}(t_0^2-1, q_{\max})}{\alpha(t_0) c_{\min}^2}\frac{\lVert\Psi(1)\rVert^2}{t^2-1}$ \\
+Thm.~\ref{thm:schrodinger} & Matrix Schr{\"o}dinger Jost~\eqref{eq:schrodinger-ode} & $\lVert w(x)\rVert^2 \le \frac{2}{1-\phi(x)/k^2}\lVert v\rVert^2$; $\lVert w(x)\rVert^2 \le \frac{2k^{2n}}{\det(k^2 I_n - V_{\mathrm{rep}}(x))}\lVert v\rVert^2$ \\
+\bottomrule
+\end{tabular}
+\vspace{-0.5em}
+\end{table}
+
+\subsection*{Related Work and Archival Provenance}
+Classical scalar Sonin--P{\'o}lya theory is presented in Szeg{\H{o}}~\cite[Theorem~7.31.1]{Szego1975}.
+Standard confluent Heun singularity classifications and reductions are compiled in Ronveaux (ed.)~\cite{Ronveaux1995}.
+In the matrix-valued setting, canonical Hamiltonian systems are studied extensively in Remling~\cite{Remling2018} and Makarov--Poltoratski--Zhang~\cite{MakarovPoltoratskiZhang2026}, matrix Sturm--Liouville stability and inverse problems in Bondarenko~\cite{Bondarenko2026}, matrix Schr{\"o}dinger Lieb--Thirring operators in Laptev--Weidl~\cite{LaptevWeidl2000}, and direct/inverse scattering for matrix Schr{\"o}dinger Jost solutions under short-range $L^1$ potentials in Aktosun--Weder~\cite{AktosunWeder2021}.
+To the best of our knowledge, the exact local Hermitian Lyapunov commutator characterization, the determinant-weighted primal--dual canonical integrating factor, the Schur-complement three-regime matrix confluent Heun-type Frobenius limit, and the commutativity-free matrix Schr{\"o}dinger Jost bounds have not previously appeared in the literature.
+
+This manuscript is the focused matrix-valued companion paper developed from the matrix component of the earlier multi-part archival preprint~\cite{Sun2026Umbrella} (Zenodo \code{10.5281/zenodo.24867611}, Palomar Registry \code{PALOMAR-2026-12-06-000071}), with the scalar confluent/general Heun, prolate spheroidal wave function, and Gamow tunneling theory published separately as a companion paper (\code{syz51/scalar-split-dsp-heun-gamow}).
+In this standalone paper every numbered proposition, theorem, and corollary is given a complete, self-contained proof, the confluent Heun-type singularity classification is made explicit throughout, the textbook matrix-inverse derivative is folded inline into the proof of Theorem~\ref{thm:canonical}, and the scaling and free-wave sharpness limitations of Theorem~\ref{thm:schrodinger} are analyzed quantitatively.
+
+\subsection*{Notation}
+Throughout, $m, n \ge 1$ are positive integers, $\R$ and $\C$ denote the real and complex fields, $\Mat{n}$ denotes $n \times n$ complex matrices with identity $I_n$, conjugate transpose $M^*$, trace $\tr(M)$, adjugate $\adj(M)$, and determinant $\det(M)$.
+We write $\Herm{n} := \{M \in \Mat{n} : M^* = M\}$, $\PSD{n} := \{M \in \Herm{n} : M \succeq 0\}$, and $\PD{n} := \{M \in \Herm{n} : M \succ 0\}$, where $A \succeq B$ (respectively $A \succ B$) denotes the Loewner partial order $A - B \in \PSD{n}$ (respectively $A - B \in \PD{n}$).
+For $u, v \in \C^n$ and $M \in \Mat{n}$, we write $\langle u, v\rangle := u^* v$ (conjugate-linear in the first slot), $\langle u, M v\rangle := u^* M v$ (so $\langle v, M v\rangle \in \R$ whenever $M \in \Herm{n}$), and $\lVert v\rVert := \sqrt{v^* v}$.
+A matrix-valued curve $H : I \to \Mat{m}$ is differentiable at $s$ with derivative $H'(s)$ if each entry $s \mapsto H_{ij}(s)$ is differentiable at $s$ with derivative $H'_{ij}(s)$; for $C^2$ vector functions on $[1, \infty)$, derivatives at the left endpoint $t = 1$ are one-sided right derivatives.
+
+\section{Local Hermitian Lyapunov Commutator Obstruction and PSD Trace Dominance}\label{sec:obstruction}
+
+Consider a second-order matrix Sturm--Liouville system $w''(t) + P(t) w(t) = 0$ with $P(t) \in \PD{n}$.
+To mimic the scalar modified energy $w^2 + (w')^2/P$ or dual energy $(P w^2 + (w')^2)/(P_+ + \Lambda)$, one naturally tests a Hermitian quadratic Lyapunov functional $\mathcal{L}(t) := \langle y(t), M(t) y(t)\rangle$ on the phase-space vector $y := (w, w')^\top \in \C^{2n}$ with block Hermitian weight
+\[
+  M(t) := \begin{pmatrix} Q(t) & S(t) \\ S(t)^* & R(t) \end{pmatrix} \in \Herm{2n}, \qquad Q(t), R(t) \in \Herm{n},\; S(t) \in \Mat{n}.
+\]
+Differentiating $\mathcal{L}(t) = \langle w, Q w\rangle + \langle w, S w'\rangle + \langle w', S^* w\rangle + \langle w', R w'\rangle$ along $w'' = -P w$ (using $P^* = P$) gives $\mathcal{L}'(t) = \langle y(t), \mathcal{D}(t)\,y(t)\rangle$, where the $2n \times 2n$ Hermitian dissipation block matrix is
+\begin{equation}\label{eq:lyapunov-D}
+  \mathcal{D}(P, Q, S, R; Q', S', R') :=
+  \begin{pmatrix}
+    Q' - P S^* - S P & S' + Q - P R \\
+    (S')^* + Q - R P & R' + S + S^*
+  \end{pmatrix}.
+\end{equation}
+For $\mathcal{L}$ to remain nonincreasing along arbitrary trajectories even at frozen coefficients ($Q' = S' = R' = 0$), we require $-\mathcal{D}(P, Q, S, R; 0, 0, 0) \succeq 0$.
+The next proposition shows that this condition collapses completely onto the commuting locus, explains why naive symmetrization fails, and records the elementary PSD congruence trace dominance inequality that bypasses commutativity in Section~\ref{sec:canonical}.
+
+\begin{proposition}[Commutator Obstruction and PSD Congruence Trace Dominance]\label{prop:obstruction}
+Let $P \in \PD{n}$ and $Q, R \in \Herm{n}$, and let $S \in \Mat{n}$.
+\begin{enumerate}
+  \item \emph{(Exact local commutator obstruction.)} The frozen-coefficient dissipation matrix satisfies $-\mathcal{D}(P, Q, S, R; 0, 0, 0) \succeq 0$ if and only if
+  \[
+    S + S^* = 0, \qquad Q = P R, \qquad P R = R P, \qquad \text{and} \qquad P S = S P.
+  \]
+  \item \emph{(Failure of naive symmetrization.)} Whenever $P R \neq R P$, the symmetrized local weight $Q := \frac{1}{2}(P R + R P)$, $S := 0$ fails $-\mathcal{D}(P, Q, 0, R; 0, 0, 0) \succeq 0$.
+  \item \emph{(PSD congruence trace dominance.)} For every $G \in \PD{n}$ and $H \in \PSD{n}$, letting $\tau := \RePart\tr(G^{-1} H)$, we have $\tau \ge 0$ and $H \preceq \tau G$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Write $-\mathcal{D}_0 := -\mathcal{D}(P, Q, S, R; 0, 0, 0) = \bigl(\begin{smallmatrix} A & B \\ B^* & C \end{smallmatrix}\bigr)$, where $A = P S^* + S P$, $B = P R - Q$, and $C = -(S + S^*)$.
+
+\emph{Part~(1).}
+Suppose first that $-\mathcal{D}_0 \succeq 0$.
+Testing $\langle y, (-\mathcal{D}_0) y\rangle \ge 0$ on $y = (u, 0)^\top$ and $y = (0, v)^\top$ yields $A = P S^* + S P \in \PSD{n}$ and $C = -(S + S^*) \in \PSD{n}$.
+Because $P \in \PD{n}$, its positive-definite inverse square root $P^{-1/2} \in \PD{n}$ satisfies $P^{-1/2} A P^{-1/2} \in \PSD{n}$.
+Taking the trace and using cyclicity gives
+\[
+  0 \le \tr(P^{-1/2} A P^{-1/2}) = \tr(P^{-1} (P S^* + S P)) = \tr(S^* + S) = -\tr(C).
+\]
+On the other hand, $C \in \PSD{n}$ implies $\tr(C) \ge 0$, so $\tr(C) = 0$.
+Since a positive-semidefinite matrix with zero trace vanishes identically, $C = 0$, i.e., $S + S^* = 0$ and $S^* = -S$.
+
+Next, for any $u, v \in \C^n$ and $t \in \R$, testing $y = (u, t v)^\top$ in $\langle y, (-\mathcal{D}_0) y\rangle \ge 0$ with $C = 0$ gives
+\[
+  0 \le \langle u, A u\rangle + 2 t\,\RePart\langle u, B v\rangle \qquad (\forall\, t \in \R).
+\]
+An affine function of $t \in \R$ is globally nonnegative only if its slope vanishes, so $\RePart\langle u, B v\rangle = 0$ for all $u, v \in \C^n$.
+Replacing $v$ by $i v$ gives $\mathrm{Im}\langle u, B v\rangle = 0$ as well, hence $B = 0$, i.e., $Q = P R$.
+Since $Q, P, R \in \Herm{n}$, taking adjoints gives $P R = Q = Q^* = (P R)^* = R^* P^* = R P$.
+Finally, substituting $S^* = -S$ into $A \in \PSD{n}$ yields $A = -(P S - S P) \succeq 0$.
+Since $\tr(A) = -\tr(PS - SP) = 0$, positive semidefiniteness forces $A = 0$, hence $P S = S P$.
+
+Conversely, if $S + S^* = 0$, $Q = P R$, $P R = R P$, and $P S = S P$, then $S^* = -S$, so $A = -PS + SP = 0$, $B = PR - Q = 0$, $B^* = RP - Q = 0$, and $C = 0$, giving $-\mathcal{D}_0 = 0 \succeq 0$.
+
+\emph{Part~(2).}
+The matrix $Q = \frac{1}{2}(PR + RP)$ is Hermitian because $P, R \in \Herm{n}$.
+If $-\mathcal{D}_0 \succeq 0$ for $(P, Q, 0, R)$, Part~(1) forces $PR = RP$, contradicting $PR \neq RP$.
+Concretely, taking the noncommuting $2 \times 2$ pair $P = \bigl(\begin{smallmatrix} 3 & 1 \\ 1 & 2 \end{smallmatrix}\bigr) \in \PD{2}$ and $R = \diag(1, \frac{1}{2}) \in \PD{2}$ with $Q = \frac{1}{2}(PR+RP)$ and $y = (1, 0, 0, 1)^\top$ yields
+\[
+  \langle y,\, \mathcal{D}(P, Q, 0, R; 0, 0, 0)\, y\rangle = +\frac{1}{2} > 0.
+\]
+
+\emph{Part~(3).}
+Set $K := G^{-1/2} H G^{-1/2}$.
+Since $G^{-1/2} \in \PD{n}$ and $H \in \PSD{n}$, we have $K \in \PSD{n}$ and $\tr(K) = \tr(G^{-1} H) \ge 0$, so $\tau = \RePart\tr(G^{-1} H) = \tr(K) \ge 0$.
+By the spectral theorem for Hermitian matrices, $K = U \diag(\lambda_1, \dots, \lambda_n) U^*$ with unitary $U$ and eigenvalues $\lambda_j \ge 0$.
+For each $j$, $\lambda_j \le \sum_{\ell=1}^n \lambda_\ell = \tau$, so $\tau I_n - K = U \diag(\tau - \lambda_1, \dots, \tau - \lambda_n) U^* \succeq 0$.
+Applying congruence by $G^{1/2}$ yields $\tau G - H = G^{1/2}(\tau I_n - K) G^{1/2} \succeq 0$.
+\end{proof}
+
+\section{Commutativity-Free Matrix Canonical Systems and Weighted Matrix Sturm--Liouville Equations}\label{sec:canonical}
+
+Proposition~\ref{prop:obstruction}(1)--(2) rules out noncommuting matrix weights inside a local Lyapunov form, whereas Proposition~\ref{prop:obstruction}(3) supplies a scalar trace bound $H' \preceq \tau(s)\,G(s)$ with zero commutativity hypotheses.
+The key to integrating $\tau(s) = \RePart\tr(G(s)^{-1} G'(s))$ without quadrature is Jacobi's determinant-derivative formula: for any entrywise differentiable matrix curve $G : I \to \Mat{m}$ with $\det G(s) \neq 0$, expanding the directional derivative of the multilinear functional $\det$ across rows gives
+\begin{equation}\label{eq:jacobi-det}
+\begin{aligned}
+  \frac{d}{ds}\det G(s)
+  &= \sum_{i=1}^m \det\!\big(G(s) \text{ with row } i \text{ replaced by row } i \text{ of } G'(s)\big) \\
+  &= \tr\big(\adj(G(s))\,G'(s)\big)
+  = \det G(s)\,\tr\big(G(s)^{-1} G'(s)\big),
+\end{aligned}
+\end{equation}
+using $\adj(G) = (\det G)\,G^{-1}$.
+Whenever $G(s) \in \PD{m}$, $\det G(s)$ is strictly positive real, so taking real parts in~\eqref{eq:jacobi-det} gives $\frac{d}{ds}\det G(s) = \RePart\tr(G(s)^{-1} G'(s))\,\det G(s)$.
+
+Consider now an $m \times m$ canonical Hamiltonian system on $[t_0, t]$ ($t_0 \le t$):
+\begin{equation}\label{eq:canonical-system}
+  J y'(s) = -\big(H_-(s) + H_+(s)\big) y(s), \qquad J^* = -J,
+\end{equation}
+where $H_-, H_+ : [t_0, t] \to \Herm{m}$ and $y : [t_0, t] \to \C^m$ are entrywise differentiable on $[t_0, t]$, $H(s) := H_-(s) + H_+(s)$, and $H_-'(s) \preceq 0 \preceq H_+'(s)$ throughout $[t_0, t]$ with \emph{zero commutativity assumptions} among $J, H_-, H_+, H_-', H_+'$.
+
+\begin{theorem}[Commutativity-Free Primal and Dual Matrix Canonical Determinant Split-DSP]\label{thm:canonical}
+Let $y$ solve~\eqref{eq:canonical-system} on $[t_0, t]$ ($t_0 \le t$) with $H_-, H_+ : [t_0, t] \to \Herm{m}$ entrywise differentiable and $H_-'(s) \preceq 0 \preceq H_+'(s)$ for all $s \in [t_0, t]$.
+Set $H(s) := H_-(s) + H_+(s)$.
+\begin{enumerate}
+  \item \emph{(Primal determinant monotonicity.)} Let $\Lambda_- \in \Herm{m}$ satisfy $H_-(s) \succeq \Lambda_-$ and $G_+(s) := H_+(s) + \Lambda_- \in \PD{m}$ for all $s \in [t_0, t]$. Then
+  \begin{equation}\label{eq:canonical-primal}
+    \frac{\det G_+(t_0)}{\det G_+(t)}\,\langle y(t), H(t) y(t)\rangle \le \langle y(t_0), H(t_0) y(t_0)\rangle.
+  \end{equation}
+  \item \emph{(Dual determinant monotonicity.)} Let $\Lambda_+ \in \Herm{m}$ satisfy $H(s) \in \PD{m}$, $H_+(s) \succeq \Lambda_+$, and $G_-(s) := H_-(s) + \Lambda_+ \in \PD{m}$ for all $s \in [t_0, t]$. Then
+  \begin{equation}\label{eq:canonical-dual}
+    \frac{\det G_-(t)}{\det G_-(t_0)}\,\langle y(t), J^* H(t)^{-1} J\, y(t)\rangle \le \langle y(t_0), J^* H(t_0)^{-1} J\, y(t_0)\rangle.
+  \end{equation}
+  \item \emph{(Primal eigenvalue-product amplitude bound.)} Under the hypotheses of~(1), let $0 < \mu_1(t) \le \mu_2(t) \le \dots \le \mu_m(t)$ denote the eigenvalues of $G_+(t) \in \PD{m}$. Then
+  \begin{equation}\label{eq:canonical-eig}
+    \lVert y(t)\rVert^2 \le \frac{\prod_{j=2}^m \mu_j(t)}{\det G_+(t_0)}\,\langle y(t_0), H(t_0) y(t_0)\rangle.
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{Part~(1).}
+Define the primal energy $E(s) := \langle y(s), H(s) y(s)\rangle$ and scalar weight $\omega(s) := \frac{\det G_+(t_0)}{\det G_+(s)} > 0$ on $[t_0, t]$.
+Differentiating $E(s)$ and substituting $H y = -J y'$ together with $H^* = H$ and $J^* = -J$ yields
+\begin{align*}
+  E'(s)
+  &= \langle y'(s), H(s) y(s)\rangle + \langle y(s), H'(s) y(s)\rangle + \langle y(s), H(s) y'(s)\rangle \\
+  &= -\langle y'(s), J y'(s)\rangle + \langle y(s), H'(s) y(s)\rangle + \langle y'(s), J y'(s)\rangle
+  = \langle y(s), (H_-'(s) + H_+'(s)) y(s)\rangle,
+\end{align*}
+where we used $\langle y, H y'\rangle = \langle H y, y'\rangle = -\langle J y', y'\rangle = -\langle y', J^* y'\rangle = \langle y', J y'\rangle$.
+Let $\tau_+(s) := \RePart\tr(G_+(s)^{-1} H_+'(s))$.
+Since $G_+(s) \in \PD{m}$ and $H_+'(s) \in \PSD{m}$, Proposition~\ref{prop:obstruction}(3) gives $\tau_+(s) \ge 0$ and $\tau_+(s) G_+(s) - H_+'(s) \succeq 0$.
+Because $G_+'(s) = H_+'(s)$, Jacobi's formula~\eqref{eq:jacobi-det} gives $(\det G_+)'(s) = \tau_+(s)\,\det G_+(s)$, hence $\omega'(s) = -\tau_+(s)\,\omega(s)$.
+Therefore $\mathcal{M}(s) := \omega(s) E(s)$ satisfies
+\[
+  \mathcal{M}'(s) = \omega(s)\,\langle y(s), \big(H_-'(s) + H_+'(s) - \tau_+(s) H(s)\big) y(s)\rangle.
+\]
+Now decompose the negated matrix identically as
+\[
+  -\big(H_-'(s) + H_+'(s) - \tau_+(s) H(s)\big)
+  = \big(-H_-'(s)\big) + \big(\tau_+(s) G_+(s) - H_+'(s)\big) + \tau_+(s)\big(H_-(s) - \Lambda_-\big).
+\]
+Each of the three summands is positive semidefinite (since $-H_-' \succeq 0$, $\tau_+ G_+ - H_+' \succeq 0$, $\tau_+ \ge 0$, and $H_- - \Lambda_- \succeq 0$), so $\mathcal{M}'(s) \le 0$ for every $s \in [t_0, t]$.
+By the mean-value theorem, $\mathcal{M}(t) \le \mathcal{M}(t_0) = E(t_0)$, proving~\eqref{eq:canonical-primal}.
+
+\emph{Part~(2).}
+First observe that for any entrywise differentiable curve $H(s) \in \PD{m}$, continuity of $\det H$ ensures $H(u)^{-1} = (\det H(u))^{-1}\adj(H(u))$ is differentiable near $s$; differentiating $H(u) H(u)^{-1} = I_m$ gives $H'(s) H(s)^{-1} + H(s)(H^{-1})'(s) = 0$, hence $(H^{-1})'(s) = -H(s)^{-1} H'(s) H(s)^{-1}$.
+
+Define the dual energy $K(s) := \langle y(s), J^* H(s)^{-1} J y(s)\rangle$ and the auxiliary vector $z(s) := H(s)^{-1} J y(s)$.
+Since $H(s)^{-1}$ is Hermitian, $K(s) = \langle z(s), H(s) z(s)\rangle$.
+Differentiating $K(s)$ entrywise and applying $(H^{-1})' = -H^{-1} H' H^{-1}$ gives
+\[
+  K'(s) = \langle y'(s), J^* H(s)^{-1} J y(s)\rangle + \langle y(s), J^* H(s)^{-1} J y'(s)\rangle - \langle z(s), H'(s) z(s)\rangle.
+\]
+Substituting $J y' = -H y$ and $H^* = H$ reduces the first two terms to
+\[
+  \langle J y', H^{-1} J y\rangle + \langle y, J^* H^{-1} (-H y)\rangle
+  = -\langle H y, H^{-1} J y\rangle - \langle y, J^* y\rangle
+  = -\langle y, J y\rangle + \langle y, J y\rangle = 0,
+\]
+using $J^* = -J$.
+Thus $K'(s) = -\langle z(s), (H_-'(s) + H_+'(s)) z(s)\rangle$.
+
+Now set $\widetilde{\omega}(s) := \frac{\det G_-(s)}{\det G_-(t_0)} > 0$ and $\tau_-(s) := \RePart\tr(G_-(s)^{-1}(-H_-'(s)))$.
+Since $G_-(s) \in \PD{m}$ and $-H_-'(s) \in \PSD{m}$, Proposition~\ref{prop:obstruction}(3) gives $\tau_-(s) \ge 0$ and $\tau_-(s) G_-(s) + H_-'(s) \succeq 0$.
+By~\eqref{eq:jacobi-det} with $G_-'(s) = H_-'(s)$, $(\det G_-)'(s) = -\tau_-(s)\,\det G_-(s)$, so $\widetilde{\omega}'(s) = -\tau_-(s)\,\widetilde{\omega}(s)$.
+Hence $\mathcal{N}(s) := \widetilde{\omega}(s) K(s)$ satisfies
+\begin{align*}
+  \mathcal{N}'(s)
+  &= -\widetilde{\omega}(s)\,\langle z(s), \big(H_-'(s) + H_+'(s) + \tau_-(s) H(s)\big) z(s)\rangle \\
+  &= -\widetilde{\omega}(s)\,\langle z(s), \Big(H_+'(s) + \big(\tau_-(s) G_-(s) + H_-'(s)\big) + \tau_-(s)\big(H_+(s) - \Lambda_+\big)\Big) z(s)\rangle \le 0,
+\end{align*}
+since each summand is positive semidefinite.
+Therefore $\mathcal{N}(t) \le \mathcal{N}(t_0) = K(t_0)$, proving~\eqref{eq:canonical-dual}.
+
+\emph{Part~(3).}
+Since $G_+(t) \in \PD{m}$ has smallest eigenvalue $\mu_1(t) > 0$, spectral diagonalization gives $\mu_1(t) I_m \preceq G_+(t)$, while $H_-(t) \succeq \Lambda_-$ implies $G_+(t) = H_+(t) + \Lambda_- \preceq H(t)$.
+Thus $\mu_1(t)\lVert y(t)\rVert^2 \le \langle y(t), H(t) y(t)\rangle$.
+Substituting this together with $\det G_+(t) = \mu_1(t)\prod_{j=2}^m \mu_j(t)$ into~\eqref{eq:canonical-primal} and multiplying by $\big(\prod_{j=2}^m \mu_j(t)\big) / \det G_+(t_0) > 0$ yields~\eqref{eq:canonical-eig}.
+\end{proof}
+
+\begin{remark}[Scope, non-degeneracy, and concrete $2 \times 2$ illustration]\label{rem:canonical-scope}
+Canonical systems in general spectral theory~\cite{Remling2018,MakarovPoltoratskiZhang2026} frequently allow singular or rank-$1$ locally integrable Hamiltonians ($\det H(s) = 0$), where the inverse $G_\pm(s)^{-1}$ and logarithmic determinant derivative~\eqref{eq:jacobi-det} do not exist.
+Theorem~\ref{thm:canonical} applies to smooth non-degenerate ($\PD{m}$) flows and to smooth matrix Sturm--Liouville systems via Corollary~\ref{cor:weighted-sl}.
+As a concrete noncommuting $2 \times 2$ illustration verified in \code{scripts/verify\_flint.py}, take $G_+(s) = \diag(7, 2) + s \bigl(\begin{smallmatrix} 1 & 1 \\ 1 & 1 \end{smallmatrix}\bigr)$ on $[0, 1]$ (where $[G_+(0), G_+'(s)] \neq 0$): the primal integrating factor is $\det G_+(0) / \det G_+(1) = 14/23$, and the eigenvalues of $G_+(1)$ are $\mu_{1,2}(1) = \frac{11 \mp \sqrt{29}}{2}$ ($\mu_1(1) \approx 2.807418$, $\mu_2(1) \approx 8.192582$), giving the eigenvalue-product coefficient $\mu_2(1)/\det G_+(0) \approx 0.585184$ in~\eqref{eq:canonical-eig}.
+\end{remark}
+
+We now specialize the canonical mechanism to weighted matrix Sturm--Liouville equations (generalizing the unweighted $A \equiv I_n$ setting of~\cite{Bondarenko2026}):
+\begin{equation}\label{eq:weighted-sl}
+  \frac{d}{ds}\!\big(A(s) w'(s)\big) + \big(P_-(s) + P_+(s)\big) w(s) = 0 \qquad (s \in [t_0, t]),
+\end{equation}
+with entrywise differentiable curves $A(s) \in \PD{n}$ and $P_-(s), P_+(s) \in \Herm{n}$, and $w, A w'$ differentiable on $[t_0, t]$.
+
+\begin{corollary}[Global Weighted Matrix Sturm--Liouville Monotonicity]\label{cor:weighted-sl}
+Let $\Lambda_- \in \Herm{n}$, and let $w$ solve~\eqref{eq:weighted-sl} on $[t_0, t]$ ($t_0 \le t$) with $A(s) \in \PD{n}$, $P_-(s), P_+(s) \in \Herm{n}$, $P_-'(s) \preceq 0 \preceq P_+'(s)$, $P_-(s) \succeq \Lambda_-$, and $G_+(s) := P_+(s) + \Lambda_- \in \PD{n}$ for all $s \in [t_0, t]$.
+Define the weighted Sturm--Liouville energy
+\[
+  F(s) := \langle w(s), \big(P_-(s) + P_+(s)\big) w(s)\rangle + \langle w'(s), A(s) w'(s)\rangle.
+\]
+\begin{enumerate}
+  \item If $A'(s) \succeq 0$ for all $s \in [t_0, t]$, then
+  \[
+    \frac{\det G_+(t_0)}{\det G_+(t)}\,F(t) \le F(t_0).
+  \]
+  \item If $A'(s) \preceq 0$ for all $s \in [t_0, t]$, then
+  \[
+    \frac{\det G_+(t_0)}{\det G_+(t)}\,\frac{\det A(t)}{\det A(t_0)}\,F(t) \le F(t_0).
+  \]
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+Embed~\eqref{eq:weighted-sl} into a $2n \times 2n$ canonical system by setting
+\[
+  J := \begin{pmatrix} 0 & I_n \\ -I_n & 0 \end{pmatrix}, \qquad
+  y(s) := \begin{pmatrix} w(s) \\ A(s) w'(s) \end{pmatrix}, \qquad
+  H(s) := \begin{pmatrix} P_-(s) + P_+(s) & 0 \\ 0 & A(s)^{-1} \end{pmatrix}.
+\]
+Clearly $J^* = -J$, and $J y' = \binom{(A w')'}{-w'}$ equals $-H y = \binom{-(P_-+P_+)w}{-w'}$ precisely because $w$ solves~\eqref{eq:weighted-sl}.
+Moreover, since $A(s) \in \PD{n}$ is Hermitian,
+\[
+  \langle y(s), H(s) y(s)\rangle = \langle w(s), (P_-(s)+P_+(s)) w(s)\rangle + \langle A(s) w'(s), A(s)^{-1} A(s) w'(s)\rangle = F(s).
+\]
+As in the proof of Theorem~\ref{thm:canonical}(2), $s \mapsto A(s)^{-1}$ is entrywise differentiable with derivative $(A^{-1})'(s) = -A(s)^{-1} A'(s) A(s)^{-1}$.
+
+\emph{Case~(1): $A'(s) \succeq 0$.}
+Split $H = H_- + H_+$ with $H_-(s) := \diag(P_-(s), A(s)^{-1})$, $H_+(s) := \diag(P_+(s), 0)$, and $\Lambda_M := \diag(\Lambda_-, 0)$.
+Because $A(s)^{-1} \in \PD{n}$ and $A'(s) \succeq 0$, congruence gives $(A^{-1})'(s) = -(A(s)^{-1})^* A'(s) A(s)^{-1} \preceq 0$, so $-H_-'(s) = \diag(-P_-'(s), -(A^{-1})'(s)) \succeq 0$ and $H_-(s) - \Lambda_M = \diag(P_-(s) - \Lambda_-, A(s)^{-1}) \succeq 0$.
+Set $\omega(s) := \frac{\det G_+(t_0)}{\det G_+(s)} > 0$ and $\tau(s) := \RePart\tr(G_+(s)^{-1} P_+'(s)) \ge 0$.
+By Proposition~\ref{prop:obstruction}(3), $\tau(s) G_+(s) - P_+'(s) \succeq 0$, so on the $2n \times 2n$ block space $\tau(s)(H_+(s) + \Lambda_M) - H_+'(s) = \diag(\tau(s) G_+(s) - P_+'(s), 0) \succeq 0$.
+By the same canonical energy derivative computation as in Theorem~\ref{thm:canonical}(1) (using $\omega'(s) = -\tau(s)\omega(s)$ from~\eqref{eq:jacobi-det}),
+\begin{align*}
+  \frac{d}{ds}\!\big(\omega(s) F(s)\big)
+  &= -\omega(s)\,\Big\langle y(s), \Big((-H_-'(s)) + \big(\tau(s)(H_+(s) + \Lambda_M) - H_+'(s)\big) \\
+  &\qquad\qquad\qquad\qquad\quad {} + \tau(s)(H_-(s) - \Lambda_M)\Big) y(s)\Big\rangle \le 0.
+\end{align*}
+Hence $\omega(t) F(t) \le \omega(t_0) F(t_0) = F(t_0)$, with no $\det A$ factor.
+
+\emph{Case~(2): $A'(s) \preceq 0$.}
+Split instead $H_-(s) := \diag(P_-(s), 0)$, $H_+(s) := \diag(P_+(s), A(s)^{-1})$, and $\Lambda_M := \diag(\Lambda_-, 0)$.
+Then $-H_-'(s) = \diag(-P_-'(s), 0) \succeq 0$, $H_-(s) - \Lambda_M = \diag(P_-(s) - \Lambda_-, 0) \succeq 0$, $H_+(s) + \Lambda_M = \diag(G_+(s), A(s)^{-1}) \in \PD{2n}$, and
+\[
+  H_+'(s) = \diag\!\big(P_+'(s),\; (A(s)^{-1})^*(-A'(s))A(s)^{-1}\big) \succeq 0.
+\]
+Applying Theorem~\ref{thm:canonical}(1) directly gives
+\[
+  \frac{\det(H_+(t_0) + \Lambda_M)}{\det(H_+(t) + \Lambda_M)}\,F(t) \le F(t_0).
+\]
+Because $\det(\diag(G_+(s), A(s)^{-1})) = \det G_+(s) / \det A(s)$, the ratio simplifies to $\frac{\det G_+(t_0)}{\det G_+(t)}\frac{\det A(t)}{\det A(t_0)}$, completing the proof.
+\end{proof}
+
+\section{Dimension-Free Matrix Confluent Heun-Type Exterior Decay}\label{sec:matrix-heun}
+
+In coupled Sturm--Liouville equations whose increasing potential terms are Loewner-dominated by a fixed positive-definite reference matrix $C^2$, replacing the determinant integrating factor by a scalar envelope removes dimension dependence completely.
+Consider the $n$-channel matrix confluent Heun-type equation on $[1, \infty)$:
+\begin{equation}\label{eq:matrix-heun}
+  \frac{d}{dt}\!\big((t^2 - 1)\Psi'(t)\big) + Q(t)\Psi(t) = 0, \qquad
+  Q(t) := t^2 C^2 + t(\Gamma_+ - \Gamma_-) - X + \frac{1}{t^2}(K_+ - K_-).
+\end{equation}
+In the singularity classification of Heun-type equations~\cite{Ronveaux1995}, setting $\Gamma := \Gamma_+ - \Gamma_-$ and $K := K_+ - K_-$, equation~\eqref{eq:matrix-heun} is a standard matrix confluent Heun equation when $K = 0$ (two finite regular singular points at $t = \pm 1$ and an irregular singular point at $\infty$), transforms via $u = t^2$ into a reduced matrix confluent Heun equation (regular singular points at $u = 0, 1$ and s-rank~$1$ at $u = \infty$) when $\Gamma = 0$, and forms a three-finite-regular-singular-point confluent Heun-type extension (regular singular points at $t = -1, 0, 1$ plus an irregular singular point at $\infty$) whenever both $\Gamma \neq 0$ and $K \neq 0$.
+
+Assume $C, X \in \Herm{n}$, $\Gamma_+, \Gamma_-, K_+, K_- \in \PSD{n}$, $c_{\min} > 0$, $\beta_\Gamma, \beta_K \ge 0$, and $\sigma := 1 - \beta_\Gamma - \beta_K \ge 0$ satisfy the Loewner bounds
+\begin{equation}\label{eq:matrix-heun-hyp}
+\begin{aligned}
+  C^2 &\succeq c_{\min}^2 I_n, &
+  \Delta &:= Q(1) = C^2 + (\Gamma_+ - \Gamma_-) - X + (K_+ - K_-) \succeq 0, \\
+  \Gamma_- &\preceq 2\beta_\Gamma C^2, &
+  K_+ &\preceq \beta_K C^2,
+\end{aligned}
+\end{equation}
+with \emph{zero commutativity assumptions} among $C, X, \Gamma_\pm, K_\pm$.
+Define the dimension-free scalar envelope and exact $2 \times 2$ matching ceiling
+\begin{align}
+  \alpha(t) &:= 1 - \frac{2\beta_\Gamma}{t + 1} - \frac{\beta_K}{t^2} \qquad (t > 1), \label{eq:mat-alpha}\\
+  \lambda_{\max}(u_0, q_0) &:= q_0 + \frac{1}{2}\!\left(1 + \frac{2}{u_0} + \sqrt{\Big(1 + \frac{2}{u_0}\Big)^2 + 4\Big(1 + \frac{1}{u_0}\Big) q_0}\right) \qquad (u_0, q_0 > 0). \label{eq:lmax}
+\end{align}
+Note that for $t > 1$, $\frac{2}{t+1} < 1$ and $\frac{1}{t^2} < 1$, so $\sigma = 1 - \beta_\Gamma - \beta_K \ge 0$ implies $\alpha(t) > 0$ strictly (with $\alpha(t) = 1$ if $\beta_\Gamma = \beta_K = 0$).
+At the regular singular point $t = 1$, channels decompose into three regimes according to the vanishing order of $Q(t)$: \emph{bulk} directions orthogonal to $\ker\Delta$ (where $Q(1)$ is non-degenerate), \emph{simple turning-point} directions $v \in \ker\Delta \setminus \ker Q'(1)$ (where $(t^2-1)Q(t)^{-1}$ remains $O(1)$ as $t \to 1^+$), and \emph{coalescing double turning-point} directions $v \in \ker\Delta \cap \ker Q'(1)$ (possible at the critical threshold $\sigma = 0$, where $Q(t) v = O((t-1)^2)$ and $(t^2-1)Q(t)^{-1}$ blows up as $O((t-1)^{-1})$).
+Because the Frobenius boundary condition $2\Psi'(1) = -\Delta\Psi(1)$ projects $\Psi'(1)$ onto $\mathrm{ran}(\Delta)$, the Schur-complement bound~\eqref{eq:schur-dom} handles all three channel regimes simultaneously without spectral case-splitting.
+
+\begin{theorem}[Schur-Complement Matrix Confluent Heun-Type Frobenius Limit and Exterior Decay]\label{thm:matrix-heun}
+Under the hypotheses~\eqref{eq:matrix-heun-hyp} (with zero commutativity assumptions), let $\Psi \in C^2([1, \infty); \C^n)$ solve the matrix confluent Heun-type equation~\eqref{eq:matrix-heun} on $[1, \infty)$.
+\begin{enumerate}
+  \item \emph{(Unified three-regime Frobenius limit and Stage-1 monotonicity.)} For every $t > 1$, $Q(t) \in \PD{n}$, and the Stage-1 matrix energy
+  \[
+    E_0(t) := \lVert\Psi(t)\rVert^2 + (t^2 - 1)\langle \Psi'(t), Q(t)^{-1} \Psi'(t)\rangle
+  \]
+  satisfies $\lim_{t \to 1^+} E_0(t) = \lVert\Psi(1)\rVert^2$ (simultaneously across bulk, simple turning-point, and coalescing double turning-point channels) and $E_0(x) \le \lVert\Psi(1)\rVert^2$ for all $x > 1$.
+  \item \emph{(Dimension-free exterior decay.)} For any matching radius $t_0 > 1$, any spectral upper bound $q_{\max} \in \R$ with $Q(t_0) \preceq q_{\max} I_n$, and every $t > 1$,
+  \begin{equation}\label{eq:matrix-heun-decay}
+    \lVert\Psi(t)\rVert^2 \le \frac{\lambda_{\max}(t_0^2 - 1,\, q_{\max})}{\alpha(t_0)\,c_{\min}^2}\,\frac{\lVert\Psi(1)\rVert^2}{t^2 - 1}.
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{Elementary Schur-complement dominance and admissibility bounds.}
+Recall first the elementary Loewner inequality: for any $D \in \PSD{n}$ and $M \in \PD{n}$ with $M \succeq D$, setting $B := M^{-1/2} D M^{-1/2} \in \PSD{n}$ gives $I_n - B = M^{-1/2}(M - D)M^{-1/2} \succeq 0$, so every eigenvalue $\mu_j$ of $B$ lies in $[0, 1]$, whence $\mu_j - \mu_j^2 \ge 0$, $B - B^2 \succeq 0$, and congruence by $M^{1/2}$ yields
+\begin{equation}\label{eq:schur-dom}
+  D - D M^{-1} D = M^{1/2}(B - B^2) M^{1/2} \succeq 0.
+\end{equation}
+Next, let $\Gamma := \Gamma_+ - \Gamma_-$, $K := K_+ - K_-$, and define
+\[
+  Q_1' := 2 C^2 + \Gamma - 2 K_+
+  = 2(1 - \beta_\Gamma - \beta_K) C^2 + (2\beta_\Gamma C^2 - \Gamma_-) + 2(\beta_K C^2 - K_+) + \Gamma_+.
+\]
+Every summand is positive semidefinite by~\eqref{eq:matrix-heun-hyp}, so $Q_1' \succeq 0$.
+For every $t > 1$, direct algebraic expansion verifies the exact matrix identities
+\begin{align*}
+  Q(t) - \big(\Delta + (t - 1)^2 C^2\big)
+  &= (t - 1) Q_1' + \frac{(t - 1)^2(2t + 1)}{t^2} K_+ + \left(1 - \frac{1}{t^2}\right) K_- \succeq 0, \\
+  Q'(t) = 2t C^2 + \Gamma - \frac{2}{t^3} K
+  &= 2(t - 1) C^2 + Q_1' + \left(2 - \frac{2}{t^3}\right) K_+ + \frac{2}{t^3} K_- \succeq 0.
+\end{align*}
+In particular, $Q(t) \succeq \Delta + (t-1)^2 C^2 \succeq (t-1)^2 c_{\min}^2 I_n \succ 0$ and $Q'(t) \succeq 0$ for all $t > 1$.
+
+\emph{Part~(1).}
+We have just shown $Q(t) \in \PD{n}$ for every $t > 1$.
+Evaluating~\eqref{eq:matrix-heun} at $t = 1$ gives $2\Psi'(1) + \Delta\Psi(1) = 0$, hence $\Psi'(1) = -\frac{1}{2}\Delta\Psi(1)$.
+Write $r(t) := \Psi'(t) - \Psi'(1)$ for $t > 1$.
+For any PSD matrix $M$ and vectors $a, b \in \C^n$, the parallelogram identity $\langle a+b, M(a+b)\rangle + \langle a-b, M(a-b)\rangle = 2\langle a, Ma\rangle + 2\langle b, Mb\rangle$ yields $\langle a+b, M(a+b)\rangle \le 2\langle a, Ma\rangle + 2\langle b, Mb\rangle$.
+Applying this to $M = Q(t)^{-1} \in \PD{n}$ with $a = \Psi'(1)$ and $b = r(t)$ gives
+\[
+  0 \le (t^2 - 1)\langle \Psi'(t), Q(t)^{-1} \Psi'(t)\rangle
+  \le 2(t^2 - 1)\langle \Psi'(1), Q(t)^{-1} \Psi'(1)\rangle + 2(t^2 - 1)\langle r(t), Q(t)^{-1} r(t)\rangle.
+\]
+For the first term, $\Psi'(1) = -\frac{1}{2}\Delta\Psi(1)$, $\Delta \preceq Q(t)$, and~\eqref{eq:schur-dom} give
+\[
+  2(t^2 - 1)\langle \Psi'(1), Q(t)^{-1}\Psi'(1)\rangle
+  = \frac{t^2 - 1}{2}\langle \Psi(1), \Delta Q(t)^{-1}\Delta \Psi(1)\rangle
+  \le \frac{t^2 - 1}{2}\langle \Psi(1), \Delta \Psi(1)\rangle \xrightarrow[t \to 1^+]{} 0.
+\]
+For the second term, $Q(t) \succeq a(t) I_n$ with $a(t) := (t-1)^2 c_{\min}^2 > 0$ implies $Q(t)^{-1} \preceq a(t)^{-1} I_n$ (by congruence of $Q(t) - a(t) I_n \succeq 0$ with $Q(t)^{-1/2}$).
+Therefore
+\[
+  2(t^2 - 1)\langle r(t), Q(t)^{-1} r(t)\rangle
+  \le \frac{2(t + 1)}{c_{\min}^2}\,\frac{\lVert r(t)\rVert}{t - 1}\,\lVert r(t)\rVert.
+\]
+Since $\Psi \in C^2([1, \infty); \C^n)$, we have $r(t)/(t - 1) \to \Psi''(1)$ and $r(t) \to 0$ as $t \to 1^+$, so the right-hand side tends to $0$.
+By the squeeze theorem and continuity of $\Psi$ at $1$, $\lim_{t \to 1^+} E_0(t) = \lVert\Psi(1)\rVert^2$.
+
+To prove $E_0(x) \le \lVert\Psi(1)\rVert^2$ for all $x > 1$, set $W(t) := (t^2 - 1) Q(t) \in \PD{n}$ and $v(t) := (t^2 - 1)\Psi'(t)$ on $(1, \infty)$.
+Then $E_0(t) = \lVert\Psi(t)\rVert^2 + \langle v(t), W(t)^{-1} v(t)\rangle$, $v'(t) = -Q(t)\Psi(t)$, and $W(t)^{-1} v(t) = Q(t)^{-1}\Psi'(t)$.
+Differentiating via $(W^{-1})' = -W^{-1} W' W^{-1}$ cancels the cross-terms $\langle\Psi', \Psi\rangle + \langle\Psi, \Psi'\rangle - \langle Q\Psi, Q^{-1}\Psi'\rangle - \langle Q^{-1}\Psi', Q\Psi\rangle = 0$ and leaves
+\[
+  E_0'(t) = -\langle W(t)^{-1} v(t), W'(t)\, W(t)^{-1} v(t)\rangle \le 0,
+\]
+because $W'(t) = 2t Q(t) + (t^2 - 1) Q'(t) \succeq 0$ for every $t > 1$.
+Hence $E_0$ is nonincreasing on $(1, \infty)$, and taking $s \to 1^+$ in $E_0(x) \le E_0(s)$ yields $E_0(x) \le \lVert\Psi(1)\rVert^2$.
+
+\emph{Part~(2).}
+We consider the two regimes $1 < t \le t_0$ and $t \ge t_0$ separately.
+
+\emph{Regime 1 ($1 < t \le t_0$).}
+By Part~(1) and $Q(t)^{-1} \succ 0$, $\lVert\Psi(t)\rVert^2 \le E_0(t) \le \lVert\Psi(1)\rVert^2$.
+Meanwhile, the exact identity
+\[
+  Q(t_0) = (t_0^2 - 1)\!\left(C^2 - \frac{1}{t_0 + 1}\Gamma_- - \frac{1}{t_0^2} K_+\right) + \Delta + (t_0 - 1)\Gamma_+ + \frac{t_0^2 - 1}{t_0^2} K_-
+\]
+together with $C^2 - \frac{1}{t_0+1}\Gamma_- - \frac{1}{t_0^2} K_+ - \alpha(t_0) C^2 = \frac{1}{t_0+1}(2\beta_\Gamma C^2 - \Gamma_-) + \frac{1}{t_0^2}(\beta_K C^2 - K_+) \succeq 0$ implies $Q(t_0) \succeq \alpha(t_0)(t_0^2 - 1) c_{\min}^2 I_n$.
+Thus $\alpha(t_0)(t_0^2 - 1) c_{\min}^2 \le q_{\max} < \lambda_{\max}(t_0^2 - 1, q_{\max})$, so for $1 < t \le t_0$ we have $\frac{\lambda_{\max}(t_0^2-1, q_{\max})}{\alpha(t_0) c_{\min}^2 (t^2 - 1)} \ge \frac{t_0^2 - 1}{t^2 - 1} \ge 1$, giving~\eqref{eq:matrix-heun-decay}.
+
+\emph{Regime 2 ($t \ge t_0$).}
+Make the Liouville substitution $w(s) := \sqrt{s^2 - 1}\,\Psi(s)$ on $(1, \infty)$.
+Differentiating twice along~\eqref{eq:matrix-heun} gives $w''(s) + P(s) w(s) = 0$, where $P(s) = \frac{1}{s^2 - 1} Q(s) + \frac{1}{(s^2 - 1)^2} I_n = P_-(s) + P_+(s)$ with
+\[
+  P_-(s) := C^2 + \frac{1}{s+1}\Gamma_+ + \frac{1}{s^2 - 1}\Delta + \frac{1}{(s^2 - 1)^2} I_n + \frac{1}{s^2} K_-, \qquad
+  P_+(s) := -\frac{1}{s+1}\Gamma_- - \frac{1}{s^2} K_+.
+\]
+Clearly $P_-'(s) \preceq 0$ and $P_-(s) \succeq C^2$.
+Set $G_+(s) := C^2 + P_+(s) = C^2 - \frac{1}{s+1}\Gamma_- - \frac{1}{s^2} K_+$, and note that $\alpha'(s) = \frac{2\beta_\Gamma}{(s+1)^2} + \frac{2\beta_K}{s^3} \ge 0$ and $P_+'(s) = \frac{1}{(s+1)^2}\Gamma_- + \frac{2}{s^3} K_+$.
+A direct algebraic identity yields the exact two-term PSD factorization
+\[
+  \alpha'(s) G_+(s) - \alpha(s) P_+'(s)
+  = c_1(s)\big(2\beta_\Gamma C^2 - \Gamma_-\big) + c_2(s)\big(\beta_K C^2 - K_+\big) \succeq 0,
+\]
+where
+\[
+  c_1(s) := \frac{1}{(s+1)^2} + \frac{\beta_K(s+2)}{s^3(s+1)^2} \ge 0, \qquad
+  c_2(s) := \frac{2}{s^3}\!\left(1 - \frac{2\beta_\Gamma}{s+1}\right) + \frac{2\beta_\Gamma}{s^2(s+1)^2} \ge 0
+\]
+(noting $1 - \frac{2\beta_\Gamma}{s+1} = \alpha(s) + \frac{\beta_K}{s^2} > 0$).
+Setting $\omega(s) := \alpha(t_0)/\alpha(s)$ and $\tau(s) := \alpha'(s)/\alpha(s) \ge 0$, we have $\omega'(s) = -\tau(s)\omega(s)$ and $\tau(s) G_+(s) - P_+'(s) \succeq 0$.
+Therefore the primal energy $\mathcal{M}(s) := \frac{\alpha(t_0)}{\alpha(s)}\big(\langle w(s), P(s) w(s)\rangle + \lVert w'(s)\rVert^2\big)$ satisfies
+\[
+  \mathcal{M}'(s) = -\omega(s)\Big(\langle w, \big((-P_-') + (\tau G_+ - P_+') + \tau(P_- - C^2)\big) w\rangle + \tau\lVert w'\rVert^2\Big) \le 0
+\]
+for all $s \in [t_0, t]$.
+Hence $\mathcal{M}(t) \le \mathcal{M}(t_0)$.
+Since $P(t) \succeq G_+(t) \succeq \alpha(t) C^2 \succeq \alpha(t) c_{\min}^2 I_n$ and $\lVert w'(t)\rVert^2 \ge 0$, we obtain
+\begin{equation}\label{eq:stage2-amp}
+  (t^2 - 1)\lVert\Psi(t)\rVert^2 = \lVert w(t)\rVert^2 \le \frac{\langle w(t_0), P(t_0) w(t_0)\rangle + \lVert w'(t_0)\rVert^2}{\alpha(t_0)\,c_{\min}^2}.
+\end{equation}
+
+It remains to match the numerator at $t_0$ to $E_0(t_0)$.
+Diagonalize $Q(t_0) = U \diag(q_1, \dots, q_n) U^*$ with unitary $U$ and eigenvalues $0 < q_j \le q_{\max}$, and write $a := U^* \Psi(t_0)$, $b := U^* \Psi'(t_0)$, and $u_0 := t_0^2 - 1 > 0$.
+In this eigenbasis, $U^* w(t_0) = \sqrt{u_0}\,a$ and $U^* w'(t_0) = \frac{t_0}{\sqrt{u_0}} a + \sqrt{u_0}\,b$, so the numerator decouples into $n$ independent scalar modes:
+\[
+  \langle w(t_0), P(t_0) w(t_0)\rangle + \lVert w'(t_0)\rVert^2
+  = \sum_{j=1}^n \left[\left(\frac{q_j}{u_0} + \frac{1}{u_0^2}\right) u_0 \lvert a_j\rvert^2 + \left\lvert \frac{t_0}{\sqrt{u_0}} a_j + \sqrt{u_0}\,b_j\right\rvert^2\right].
+\]
+For any real scalars $x, y$ and $q > 0$, setting $X := x$, $Y := \sqrt{u_0/q}\,y$, $A := q + 1 + 2/u_0$, and $B := t_0\sqrt{q/u_0} > 0$, direct expansion gives
+\[
+  \left(\frac{q}{u_0} + \frac{1}{u_0^2}\right) u_0 x^2 + \left(\frac{t_0}{\sqrt{u_0}} x + \sqrt{u_0}\,y\right)^2
+  = A X^2 + 2 B X Y + q Y^2,
+\]
+and the largest eigenvalue $\lambda := \frac{1}{2}\big(A + q + \sqrt{(A - q)^2 + 4 B^2}\big)$ coincides identically with $\lambda_{\max}(u_0, q)$ (since $A - q = 1 + 2/u_0$ and $B^2 = (1 + 1/u_0) q$).
+Because $\lambda > A$ and $(\lambda - A)(\lambda - q) = B^2$, the exact square identity
+\[
+  (\lambda - A)\Big(\lambda(X^2 + Y^2) - (A X^2 + 2 B X Y + q Y^2)\Big) = \big((\lambda - A) X - B Y\big)^2 \ge 0
+\]
+proves $A X^2 + 2 B X Y + q Y^2 \le \lambda_{\max}(u_0, q)(x^2 + \frac{u_0}{q} y^2)$.
+Applying this to the real and imaginary parts of $(a_j, b_j)$, using $q_j \le q_{\max}$ and monotonicity of $q \mapsto \lambda_{\max}(u_0, q)$, and summing over $j = 1, \dots, n$ yields
+\begin{align*}
+  \langle w(t_0), P(t_0) w(t_0)\rangle + \lVert w'(t_0)\rVert^2
+  &\le \lambda_{\max}(u_0, q_{\max})\Big(\lVert\Psi(t_0)\rVert^2 + u_0 \langle\Psi'(t_0), Q(t_0)^{-1}\Psi'(t_0)\rangle\Big) \\
+  &= \lambda_{\max}(u_0, q_{\max})\,E_0(t_0).
+\end{align*}
+Combining this with $E_0(t_0) \le \lVert\Psi(1)\rVert^2$ from Part~(1) and substituting into~\eqref{eq:stage2-amp} establishes~\eqref{eq:matrix-heun-decay}.
+\end{proof}
+
+\begin{remark}[Concrete noncommuting $2 \times 2$ Schur-complement and confluent Heun-type witness]\label{rem:matrix-heun-example}
+For the noncommuting $2 \times 2$ pair $D = \bigl(\begin{smallmatrix} 2 & 1 \\ 1 & 1 \end{smallmatrix}\bigr) \in \PSD{2}$ and $M = D + \diag(3, 5) \in \PD{2}$, the Schur complement~\eqref{eq:schur-dom} is $D - D M^{-1} D = \frac{1}{29}\bigl(\begin{smallmatrix} 33 & 15 \\ 15 & 20 \end{smallmatrix}\bigr) \succ 0$ ($\tr = 53/29$, $\det = 15/29$).
+Similarly, for the noncommuting $2 \times 2$ confluent Heun-type system (where $C^2, \Gamma_-, K_+$ are pairwise noncommuting) $C = \diag(2, 3)$ ($c_{\min} = 2$), $\Gamma_+ = K_- = 0$, $\Gamma_- = \bigl(\begin{smallmatrix} 1 & 1 \\ 1 & 2 \end{smallmatrix}\bigr)$, $K_+ = \bigl(\begin{smallmatrix} 1/2 & -1/2 \\ -1/2 & 1 \end{smallmatrix}\bigr)$, and $X = \diag(2, 5)$ with $\beta_\Gamma = \beta_K = \frac{1}{4}$ ($\sigma = \frac{1}{2}$), at $t_0 = 2$ we obtain $\alpha(2) = \frac{37}{48}$, $\lambda_{\max}(Q(2)) \approx 27.542882 < 28 =: q_{\max}$, $\lambda_{\max}(3, 28) = 35$, and exterior decay constant $\frac{\lambda_{\max}(3, 28)}{\alpha(2)\,c_{\min}^2} = \frac{420}{37} \approx 11.351351$ (amplitude prefactor $\sqrt{420/37} \approx 3.369177$, verified in \code{scripts/verify\_flint.py}).
+\end{remark}
+
+\section{Commutativity-Free Matrix Schr{\"o}dinger Jost Scattering Bounds}\label{sec:schrodinger}
+
+Finally, consider the $n$-channel matrix Schr{\"o}dinger scattering equation~\cite{LaptevWeidl2000,AktosunWeder2021} on $[x_0, \infty)$ at wavenumber $k > 0$:
+\begin{equation}\label{eq:schrodinger-ode}
+  -w''(x) + \big(V_{\mathrm{att}}(x) + V_{\mathrm{rep}}(x)\big) w(x) = k^2 w(x),
+\end{equation}
+where $V_{\mathrm{att}}, V_{\mathrm{rep}} : [x_0, \infty) \to \Herm{n}$ are entrywise differentiable potentials satisfying $V_{\mathrm{att}}(s) \preceq 0$ (attractive), $V_{\mathrm{att}}'(s) \succeq 0$ (decaying in magnitude), and $G_{\mathrm{rep}}(s) := k^2 I_n - V_{\mathrm{rep}}(s) \in \PD{n}$ with \emph{zero commutativity assumptions} between $V_{\mathrm{att}}$ and $V_{\mathrm{rep}}$.
+Applying backward dual monotonicity on $[x, s]$ and passing to the Jost limit $s \to +\infty$ yields both a dimension-free scalar-envelope bound and a general determinant bound.
+
+\begin{theorem}[Commutativity-Free Matrix Schr{\"o}dinger Jost Scattering Bounds]\label{thm:schrodinger}
+Let $k > 0$, $x_0 \in \R$, $v \in \C^n$, and let $w : [x_0, \infty) \to \C^n$ be twice differentiable solving~\eqref{eq:schrodinger-ode} on $[x_0, \infty)$ with entrywise differentiable Hermitian potentials $V_{\mathrm{att}}, V_{\mathrm{rep}}$ obeying $V_{\mathrm{att}}(s) \preceq 0$, $V_{\mathrm{att}}'(s) \succeq 0$, $\lim_{s \to +\infty} V_{\mathrm{att}}(s) = 0$, $\lim_{s \to +\infty} V_{\mathrm{rep}}(s) = 0$, and the Jost vector asymptotics
+\begin{equation}\label{eq:jost-asymp}
+  \lim_{s \to +\infty}\big(w(s) - e^{i k s} v\big) = 0, \qquad
+  \lim_{s \to +\infty}\big(w'(s) - i k e^{i k s} v\big) = 0.
+\end{equation}
+\begin{enumerate}
+  \item \emph{(Dimension-free scalar-envelope Jost bound.)} Suppose $V_{\mathrm{rep}}(s) = \phi(s) B$ where $B \in \PSD{n}$ satisfies $B \preceq I_n$ and $\phi : [x_0, \infty) \to \R$ is differentiable with $\phi(s) < k^2$, $\phi'(s) \le 0$ on $[x_0, \infty)$, and $\lim_{s \to +\infty} \phi(s) = 0$. Then for every $x \ge x_0$,
+  \begin{equation}\label{eq:jost-envelope}
+    \lVert w(x)\rVert^2 \le \frac{2}{1 - \phi(x) / k^2}\,\lVert v\rVert^2.
+  \end{equation}
+  \item \emph{(General determinant Jost bound.)} Suppose $V_{\mathrm{rep}}'(s) \preceq 0$ and $G_{\mathrm{rep}}(s) := k^2 I_n - V_{\mathrm{rep}}(s) \in \PD{n}$ for all $s \in [x_0, \infty)$. Then for every $x \ge x_0$,
+  \begin{equation}\label{eq:jost-det}
+    \lVert w(x)\rVert^2 \le \frac{2 k^{2n}}{\det(k^2 I_n - V_{\mathrm{rep}}(x))}\,\lVert v\rVert^2.
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Set $P(s) := k^2 I_n - V_{\mathrm{att}}(s) - V_{\mathrm{rep}}(s)$, so~\eqref{eq:schrodinger-ode} reads $w''(s) = -P(s) w(s)$ and $P'(s) = -V_{\mathrm{att}}'(s) - V_{\mathrm{rep}}'(s)$.
+In Part~(1), $\phi' \le 0$ on $[x_0, \infty)$ together with $\lim_{s \to +\infty}\phi(s) = 0$ forces $\phi(s) \ge 0$ throughout $[x_0, \infty)$, so $P(s) = (k^2 - \phi(s)) I_n + (-V_{\mathrm{att}}(s)) + \phi(s)(I_n - B) \succ 0$.
+In Part~(2), $P(s) = G_{\mathrm{rep}}(s) + (-V_{\mathrm{att}}(s)) \succ 0$.
+Thus in both parts $P(s) \in \PD{n}$ throughout $[x_0, \infty)$.
+
+Define the dual Schr{\"o}dinger energy $K(s) := \lVert w(s)\rVert^2 + \langle w'(s), P(s)^{-1} w'(s)\rangle$ and set $z(s) := P(s)^{-1} w'(s)$, so that $\langle w'(s), P(s)^{-1} w'(s)\rangle = \langle z(s), P(s) z(s)\rangle$.
+Differentiating $K(s)$ along $w'' = -P w$ using $(P^{-1})' = -P^{-1} P' P^{-1}$ gives
+\[
+  K'(s)
+  = \langle w', w\rangle + \langle w, w'\rangle + \langle -P w, P^{-1} w'\rangle + \langle w', P^{-1}(-P w)\rangle - \langle z, P' z\rangle
+  = -\langle z(s), P'(s) z(s)\rangle.
+\]
+We next evaluate $\lim_{s \to +\infty} K(s)$.
+Because $\lvert e^{iks}\rvert = 1$,~\eqref{eq:jost-asymp} implies $\lVert w(s)\rVert^2 \to \lVert v\rVert^2$, $\lVert w'(s)\rVert^2 \to k^2 \lVert v\rVert^2$, and uniform boundedness of $w'(s)$ for large $s$.
+Since $V_{\mathrm{att}}(s) \to 0$ and $V_{\mathrm{rep}}(s) \to 0$, we have $P(s) \to k^2 I_n$ entrywise; because $\det(k^2 I_n) = k^{2n} \neq 0$, entrywise continuity of $M \mapsto (\det M)^{-1}\adj(M)$ gives $P(s)^{-1} \to k^{-2} I_n$.
+Splitting $\langle w'(s), P(s)^{-1} w'(s)\rangle = \langle w'(s), (P(s)^{-1} - k^{-2} I_n) w'(s)\rangle + k^{-2}\lVert w'(s)\rVert^2$, the first term vanishes as $s \to +\infty$ while the second converges to $\lVert v\rVert^2$.
+Hence $\lim_{s \to +\infty} K(s) = 2\lVert v\rVert^2$.
+
+\emph{Part~(1).}
+Define $\alpha(s) := 1 - \phi(s)/k^2 > 0$ and $N(s) := \alpha(s) K(s)$ on $[x_0, \infty)$.
+Then $\alpha'(s) = -\phi'(s)/k^2 \ge 0$, and direct expansion gives
+\begin{align*}
+  N'(s)
+  &= \alpha'(s)\lVert w(s)\rVert^2 + \langle z(s), \big(\alpha'(s) P(s) - \alpha(s) P'(s)\big) z(s)\rangle, \\
+  \alpha'(s) P(s) - \alpha(s) P'(s)
+  &= \big(-\phi'(s)\big)(I_n - B) + \frac{-\phi'(s)}{k^2}\big(-V_{\mathrm{att}}(s)\big) + \alpha(s) V_{\mathrm{att}}'(s) \succeq 0.
+\end{align*}
+Since $\alpha'(s) \ge 0$, every term in $N'(s)$ is nonnegative, so $N$ is nondecreasing on $[x_0, \infty)$.
+Because $\phi(s) \to 0$ gives $\alpha(s) \to 1$, we obtain $\lim_{s \to +\infty} N(s) = 2\lVert v\rVert^2$, whence
+\[
+  \alpha(x)\lVert w(x)\rVert^2 \le \alpha(x) K(x) = N(x) \le \lim_{s \to +\infty} N(s) = 2\lVert v\rVert^2.
+\]
+Dividing by $\alpha(x) = 1 - \phi(x)/k^2 > 0$ establishes~\eqref{eq:jost-envelope}.
+
+\emph{Part~(2).}
+Define $d(s) := \det G_{\mathrm{rep}}(s) > 0$ and $\widetilde{N}(s) := d(s) K(s)$ on $[x_0, \infty)$.
+Since $G_{\mathrm{rep}}'(s) = -V_{\mathrm{rep}}'(s) \in \PSD{n}$, Proposition~\ref{prop:obstruction}(3) and Jacobi's formula~\eqref{eq:jacobi-det} give $\tau(s) := \RePart\tr(G_{\mathrm{rep}}(s)^{-1}(-V_{\mathrm{rep}}'(s))) \ge 0$, $\tau(s) G_{\mathrm{rep}}(s) + V_{\mathrm{rep}}'(s) \succeq 0$, and $d'(s) = \tau(s) d(s)$.
+Consequently,
+\begin{align*}
+  \widetilde{N}'(s)
+  &= d(s)\Big(\tau(s)\lVert w(s)\rVert^2 + \langle z(s), \big(\tau(s) P(s) - P'(s)\big) z(s)\rangle\Big), \\
+  \tau(s) P(s) - P'(s)
+  &= \big(\tau(s) G_{\mathrm{rep}}(s) + V_{\mathrm{rep}}'(s)\big) + \tau(s)\big(-V_{\mathrm{att}}(s)\big) + V_{\mathrm{att}}'(s) \succeq 0.
+\end{align*}
+Thus $\widetilde{N}'(s) \ge 0$ on $[x_0, \infty)$, so $\widetilde{N}$ is nondecreasing.
+Because $V_{\mathrm{rep}}(s) \to 0$ implies $d(s) \to \det(k^2 I_n) = k^{2n}$, passing $s \to +\infty$ yields
+\[
+  d(x)\lVert w(x)\rVert^2 \le d(x) K(x) = \widetilde{N}(x) \le \lim_{s \to +\infty} \widetilde{N}(s) = 2 k^{2n}\lVert v\rVert^2.
+\]
+Dividing by $d(x) = \det(k^2 I_n - V_{\mathrm{rep}}(x)) > 0$ establishes~\eqref{eq:jost-det}.
+\end{proof}
+
+\begin{remark}[Short-range $L^1$ existence caveat, free-wave factor of $2$, and channel-dimension scaling]\label{rem:jost-caveats}
+Three quantitative caveats clarify the exact scope of Theorem~\ref{thm:schrodinger}:
+\begin{enumerate}
+  \item \emph{Short-range integrability ($V \in L^1$):} Theorem~\ref{thm:schrodinger} takes the textbook Jost asymptotics~\eqref{eq:jost-asymp} as an explicit hypothesis. In matrix scattering theory~\cite{AktosunWeder2021}, existence of Jost solutions obeying~\eqref{eq:jost-asymp} requires short-range integrability $V_{\mathrm{att}}, V_{\mathrm{rep}} \in L^1([x_0, \infty); \Herm{n})$ (for instance, $V(x) = O(x^{-1-\delta})$ with $\delta > 0$). Long-range Coulomb-like potentials $V(x) \sim c/x$ satisfy the pointwise monotonicity and decay hypotheses vacuously, yet fail~\eqref{eq:jost-asymp} due to logarithmic phase shifts.
+  \item \emph{Permanent factor-of-$2$ free-wave loss:} Even for the free particle $V_{\mathrm{att}} \equiv V_{\mathrm{rep}} \equiv 0$, the complex Jost wave $w(x) = e^{i k x} v$ satisfies $\lVert w(x)\rVert^2 = \lVert v\rVert^2$ and $\langle w'(x), (k^2 I_n)^{-1} w'(x)\rangle = \lVert v\rVert^2$ identically at every $x$. Dropping the nonnegative kinetic term $\langle w'(x), P(x)^{-1} w'(x)\rangle$ therefore incurs an inherent factor-of-$2$ loss ($2\lVert v\rVert^2$ versus the exact $\lVert v\rVert^2$), in contrast to real standing waves $\cos(k x)$ where $w' = 0$ at amplitude extrema.
+  \item \emph{Dimension-free vs.\ $O((1-\varepsilon)^{-n})$ channel-dimension scaling:} In the purely attractive regime ($V_{\mathrm{rep}} \equiv 0$), $\det(k^2 I_n) = k^{2n}$ cancels and both~\eqref{eq:jost-envelope} and~\eqref{eq:jost-det} reduce to the dimension-free bound $\lVert w(x)\rVert^2 \le 2\lVert v\rVert^2$. Likewise, Theorem~\ref{thm:schrodinger}(1) is strictly dimension-free whenever $V_{\mathrm{rep}}(s) = \phi(s) B$ ($0 \preceq B \preceq I_n$). By contrast, when a general noncommuting repulsive barrier has a uniform spectral fraction $V_{\mathrm{rep}}(x) = \varepsilon k^2 I_n$ across all $n$ channels ($\varepsilon \in (0, 1)$), the determinant factor in~\eqref{eq:jost-det} scales as $2(1 - \varepsilon)^{-n}$ (e.g., $2 \cdot 2^n$ at $\varepsilon = \frac{1}{2}$). Table~\ref{tab:jost-scaling} reports $60$-digit FLINT/Arb cross-checks illustrating this scaling alongside a noncommuting $2 \times 2$ comparison.
+\end{enumerate}
+\end{remark}
+
+\begin{table}[t]
+\centering
+\caption{60-digit FLINT/Arb comparison (\code{scripts/verify\_flint.py}) of the Matrix Schr{\"o}dinger Jost amplitude prefactors $\lVert w(x)\rVert^2 / \lVert v\rVert^2$ from Theorem~\ref{thm:schrodinger}: isotropic repulsive benchmark $V_{\mathrm{rep}}(x) = \frac{1}{2} k^2 x^{-2} I_n$ evaluated at $x = 1$ ($\varepsilon = \frac{1}{2}$) across channel dimensions $n \in \{1, 2, 4, 8\}$, and the noncommuting $2 \times 2$ scattering system $V_{\mathrm{rep}}(x) = x^{-2}\bigl(\begin{smallmatrix} 1 & 1/2 \\ 1/2 & 1 \end{smallmatrix}\bigr) = \phi(x) B$ (with $\phi(x) = \frac{3}{2} x^{-2}$ and $B = \frac{2}{3}\bigl(\begin{smallmatrix} 1 & 1/2 \\ 1/2 & 1 \end{smallmatrix}\bigr) \preceq I_2$), $V_{\mathrm{att}}(x) = -x^{-2}\diag(1, 3)$ at $k = 2, x = 2$.}
+\label{tab:jost-scaling}
+\vspace{-0.4em}
+\footnotesize
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Regime / Benchmark & Attractive ($V_{\mathrm{rep}} = 0$) & Thm.~\ref{thm:schrodinger}(1) Envelope & Thm.~\ref{thm:schrodinger}(2) Det \\
+\midrule
+Free wave ($V \equiv 0$, exact ratio $1$) & $2$ & $2$ & $2$ \\
+Isotropic $\varepsilon = \frac{1}{2}$ ($n = 1$) & $2$ & $4$ & $4$ \\
+Isotropic $\varepsilon = \frac{1}{2}$ ($n = 2$) & $2$ & $4$ & $8$ \\
+Isotropic $\varepsilon = \frac{1}{2}$ ($n = 4$) & $2$ & $4$ & $32$ \\
+Isotropic $\varepsilon = \frac{1}{2}$ ($n = 8$) & $2$ & $4$ & $512$ \\
+Noncommuting $2 \times 2$ ($k = 2, x = 2$) & $2$ & $\frac{64}{29} \approx 2.206897$ & $\frac{2048}{899} \approx 2.278087$ \\
+\bottomrule
+\end{tabular}
+\vspace{-0.5em}
+\end{table}
+
+\section{Formal Verification Architecture and Numerical Cross-Checks}\label{sec:verification}
+
+Every numbered proposition, theorem, and corollary in Sections~\ref{sec:obstruction}--\ref{sec:schrodinger} is formally verified end-to-end in Lean~4 (\code{leanprover/lean4:v4.36.0}, pinned Mathlib \code{v4.36.0}) with \code{autoImplicit = false}, zero \code{sorry}, zero custom axioms, zero axiomatic wrappers, and strictly the three standard Lean axioms \code{[propext, Classical.choice, Quot.sound]}.
+The complete source repository, Lean~4 formalization, and verification scripts are archived at \url{https://github.com/syz51/matrix-split-dsp-canonical-heun}.
+All $15$ specification declarations live in the proof-free file \code{lean/Statement.lean} (checked against \code{lean/Solution.lean} via \code{lean/comparator.json}), accompanied by \code{lean/Headline.lean}, which restates four flagship theorems (Theorems~\ref{thm:canonical}(1), \ref{thm:canonical}(2), \ref{thm:matrix-heun}(2), and \ref{thm:schrodinger}(2)) directly in raw Mathlib primitives with zero custom definitions for a five-minute referee audit (Table~\ref{tab:lean-map}).
+
+\begin{table}[htbp]
+\centering
+\caption{Summary of the 1-to-1 Lean~4 specification coverage ($15$ comparator-checked declarations in \code{lean/Statement.lean} plus $4$ raw-Mathlib theorems in \code{lean/Headline.lean}; full declaration names in \code{lean/INDEX.md}).}
+\label{tab:lean-map}
+\vspace{-0.4em}
+\footnotesize
+\begin{tabular}{@{}lcll@{}}
+\toprule
+Manuscript Result & Decls & Module (\code{MatrixSplitDSP/}) & \code{Headline.lean} \\
+\midrule
+Prop.~\ref{prop:obstruction}(1)--(3) & $3$ & \code{Core/MatrixSplitDualSoninPolya.lean} & --- \\
+Thm.~\ref{thm:canonical}(1)--(3) & $3$ & \code{Closure/MatrixCanonicalClosure.lean} & Thm.~\ref{thm:canonical}(1), (2) \\
+Cor.~\ref{cor:weighted-sl}(1)--(2) & $2$ & \code{Closure/MatrixCanonicalClosure.lean} & --- \\
+Thm.~\ref{thm:matrix-heun}(1)--(2) +~\eqref{eq:schur-dom} & $5$ & \code{Closure/MatrixHeun\{Stage1,Decay\}Closure.lean} & Thm.~\ref{thm:matrix-heun}(2) \\
+Thm.~\ref{thm:schrodinger}(1)--(2) & $2$ & \code{Closure/MatrixSchrodingerClosure.lean} & Thm.~\ref{thm:schrodinger}(2) \\
+\bottomrule
+\end{tabular}
+\vspace{-0.5em}
+\end{table}
+
+The formalization is checked in clean, unmodified upstream GitHub Actions CI (\code{.github/\allowbreak workflows/\allowbreak verify.yml}) across \textbf{five independent Lean kernels in three languages}:
+(1) the official C++ Lean kernel inside \code{bwrap}-sandboxed \code{lake comparator}, \code{lake build --wfail}, \code{leanchecker}, and \code{leanchecker-paranoid};
+(2) the Rust kernel \code{nanoda\_bin} (\code{ammkrn/nanoda\_lib}) inside sandboxed \code{lake comparator};
+(3) the Aeneas-verified Rust checker \code{con-ron --verified} on SHA-256-verified NDJSON proof exports;
+(4) the formally verified Lean checker \code{con-leche --verified} on the same exports; and
+(5) Mario Carneiro's pure-Lean kernel \code{lean4lean --fresh} replaying the full transitive closure of \code{Solution} and \code{Headline}.
+A complete 1-to-1 theorem index appears in \code{lean/INDEX.md}, and every paper-vs.-Lean modeling detail is documented transparently in \code{lean/DEPARTURES.md} with zero Bucket-B weakenings.
+In particular, Lean's statement of Theorem~\ref{thm:matrix-heun} assumes slightly weaker hypotheses than~\eqref{eq:matrix-heun-hyp}: $C^2 - c_{\min}^2 I_n \succeq 0$, $2\beta_\Gamma C^2 - \Gamma_- \succeq 0$, and $\Delta \succeq 0$ automatically imply Hermitianity of $C^2$, $\Gamma_-$, and $X$, while neither $C^* = C$ nor $\Gamma_- \succeq 0$ is used anywhere in the proof (only $C^2$ enters $Q(t)$ and the bounds).
+Independently, \code{scripts/verify\_flint.py} runs $60$-digit FLINT/Arb ball-arithmetic and exact SymPy cross-checks reproducing Proposition~\ref{prop:obstruction}(2)'s counterexample, Remarks~\ref{rem:canonical-scope} and~\ref{rem:matrix-heun-example}, and Table~\ref{tab:jost-scaling}.
+
+\section*{Acknowledgments and Transparency Disclosure}
+
+This manuscript is the focused matrix-valued companion paper developed from the earlier multi-part archival preprint~\cite{Sun2026Umbrella} (\code{10.5281/zenodo.24867611}, \code{PALOMAR-2026-12-06-000071}).
+The author conceived the overarching research program, designed and engineered the automated research, formal-audit, and multi-kernel verification workflow, chose the research direction and publication scope, directed the AI agents, and takes responsibility for the release and its formal-verification pipeline.
+Large-language-model agents (Gemini~4 Neon via Antigravity) carried out the mathematical derivations, literature and primary-source checks, Lean~4 formalization, Python/FLINT verification scripts, LaTeX manuscript drafting, and isolated adversarial referee audits.
+The author did not independently hand-verify every mathematical proof step on paper; instead, mathematical soundness rests on end-to-end machine checking of every numbered result directly from standard Mathlib definitions across the five independent Lean~4 kernels listed in Section~\ref{sec:verification}, whose exact theorem statements can be audited directly in the companion Lean~4 specification files (\code{lean/MatrixSplitDSP/Defs.lean}, \code{lean/Statement.lean}, and \code{lean/Headline.lean}).
+
+\bibliographystyle{amsplain}
+\bibliography{references}
+
+\end{document}
