@@ -49,7 +49,7 @@
 \email{syzroy@gmail.com}
 \date{December 8, 2026}
 
-\thanks{Repository: \url{https://github.com/syz51/matrix-split-dsp-canonical-heun}.}
+\thanks{Repository: \url{https://github.com/syz51/matrix-split-dsp-canonical-heun}; Zenodo archival DOI: \href{https://doi.org/10.5281/zenodo.24945853}{\code{10.5281/zenodo.24945853}}.}
 
 \makeatletter
 \g@addto@macro\@setauthors{%
@@ -669,7 +669,7 @@ Noncommuting $2 \times 2$ ($k = 2, x = 2$) & $2$ & $\frac{64}{29} \approx 2.2068
 \section{Formal Verification Architecture and Numerical Cross-Checks}\label{sec:verification}
 
 Every numbered proposition, theorem, and corollary in Sections~\ref{sec:obstruction}--\ref{sec:schrodinger} is formally verified end-to-end in Lean~4 (\code{leanprover/lean4:v4.36.0}, pinned Mathlib \code{v4.36.0}) with \code{autoImplicit = false}, zero \code{sorry}, zero custom axioms, zero axiomatic wrappers, and strictly the three standard Lean axioms \code{[propext, Classical.choice, Quot.sound]}.
-The complete source repository, Lean~4 formalization, and verification scripts are archived at \url{https://github.com/syz51/matrix-split-dsp-canonical-heun}.
+The complete source repository, Lean~4 formalization, and verification scripts are archived at \url{https://github.com/syz51/matrix-split-dsp-canonical-heun} (Zenodo Concept DOI \href{https://doi.org/10.5281/zenodo.24945853}{\code{10.5281/zenodo.24945853}}).
 All $15$ specification declarations live in the proof-free file \code{lean/Statement.lean} (checked against \code{lean/Solution.lean} via \code{lean/comparator.json}), accompanied by \code{lean/Headline.lean}, which restates four flagship theorems (Theorems~\ref{thm:canonical}(1), \ref{thm:canonical}(2), \ref{thm:matrix-heun}(2), and \ref{thm:schrodinger}(2)) directly in raw Mathlib primitives with zero custom definitions for a five-minute referee audit (Table~\ref{tab:lean-map}).
 
 \begin{table}[htbp]

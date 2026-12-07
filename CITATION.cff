@@ -3,6 +3,8 @@ message: "If you cite this paper or its Lean 4 formalization, please cite it usi
 type: software
 title: "Commutativity-Free Determinant-Weighted Matrix Sonin–Pólya Bounds for Canonical Systems, Confluent Heun-Type Equations, and Schrödinger Jost Solutions"
 version: 1.0.0
+doi: "10.5281/zenodo.24945853"
+url: "https://doi.org/10.5281/zenodo.24945853"
 date-released: "2026-12-08"
 authors:
   - family-names: Sun
