@@ -35,7 +35,7 @@ determinant identity for differentiable / `C¹` real and complex matrix paths:
    `d/dt det(G(t)) = det(G(t)) * Tr(G(t)⁻¹ * G'(t))`.
 3. **Positive-Definite Real-Part Specialization (`hasDerivAt_re_det_posDef`):**
    For complex `PosDef` paths `G(s)`, `(det G(s)).re > 0`, `(det G(s)).im = 0`, and
-   `d/dt (det G(t)).re = (Tr(G(t)⁻¹ * G'(t))).re * (det G(t)).re` (exact bridge for `this paper`).
+   `d/dt (det G(t)).re = (Tr(G(t)⁻¹ * G'(t))).re * (det G(t)).re`.
 4. **Liouville–Jacobi Integral Formula (`det_eq_det_mul_exp_integral_trace_complex`,
    `det_eq_det_mul_exp_integral_trace_real`):**
    For `C¹` invertible matrix paths on `[t₀, t]`:
@@ -158,7 +158,7 @@ theorem hasDerivAt_det_complex {G : ℝ → Matrix m m ℂ} {G' : Matrix m m ℂ
     HasDerivAt (fun s : ℝ => (G s).det) ((G t).det * ((G t)⁻¹ * G').trace) t :=
   hasDerivAt_det_inv_trace hG (isUnit_iff_ne_zero.mpr hdet)
 
-/-- **Positive-Definite Complex Hermitian Jacobi Formula (Exact `this paper` Bridge):**
+/-- **Positive-Definite Complex Hermitian Jacobi Formula:**
 For a complex matrix path `G` that is positive definite at `t` with entrywise derivatives `G'`,
 `0 < ((G t).det).re`, `((G t).det).im = 0`, and the real-part determinant `s ↦ ((G s).det).re`
 satisfies `HasDerivAt (fun s => ((G s).det).re) ((((G t)⁻¹ * G').trace).re * ((G t).det).re) t`. -/

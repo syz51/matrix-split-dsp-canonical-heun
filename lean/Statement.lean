@@ -20,11 +20,16 @@ import MatrixSplitDSP.Defs
 /-!
 # Proof-Free Theorem Specification (`Statement.lean`)
 
-All 15 noncommutative matrix Split-DSP theorems — local Lyapunov commutator obstruction,
-PSD congruence trace dominance, primal and dual matrix canonical determinant Split-DSP,
-weighted matrix Sturm–Liouville monotonicity, Schur-complement dominance, unified three-regime
-Matrix Confluent Heun-Type Frobenius limit and exterior decay, and Matrix Schrödinger Jost
-scattering bounds — stated directly from `MatrixSplitDSP.Defs` and standard Mathlib.
+All 9 original Table-A noncommutative matrix Split-DSP theorems — local Lyapunov commutator
+obstruction (Proposition 1), primal and dual matrix canonical determinant Split-DSP (Theorem 2),
+global weighted matrix Sturm–Liouville monotonicity (Corollary 3), unified three-regime Matrix
+Confluent Heun-Type positivity, Frobenius limit, Stage-1 monotonicity, and dimension-free
+exterior decay (Theorem 4), and Matrix Schrödinger Jost scalar-envelope and determinant bounds
+(Theorem 5 & Corollary 6) — stated directly from `MatrixSplitDSP.Defs` and standard Mathlib.
+
+Known classical prerequisites (Jacobi's determinant derivative, matrix-inverse derivative,
+PSD congruence trace dominance, and Schur-complement dominance) and auxiliary Remark helpers
+are proved internally in `MatrixSplitDSP` and indexed separately in Table B of `lean/INDEX.md`.
 -/
 
 set_option autoImplicit false
@@ -42,18 +47,6 @@ theorem local_lyapunov_commutator_obstruction
     {P Q S R : Matrix n n ℂ} (hP : P.PosDef) (hQ : Q.IsHermitian) (hR : R.IsHermitian) :
     (-(lyapunovD P Q S R 0 0 0)).PosSemidef ↔
       S + Sᴴ = 0 ∧ Q = P * R ∧ P * R = R * P ∧ P * S = S * P := by
-  sorry
-
-theorem naive_symmetrized_offdiag_obstruction
-    {P R : Matrix n n ℂ} (hP : P.PosDef) (hR : R.IsHermitian) (hnc : P * R ≠ R * P) :
-    let Q : Matrix n n ℂ := ((1 / 2 : ℝ) • (P * R + R * P))
-    ¬ (-(lyapunovD P Q 0 R 0 0 0)).PosSemidef := by
-  sorry
-
-theorem posSemidef_congruence_trace_bound {G H : Matrix n n ℂ}
-    (hG : G.PosDef) (hH : H.PosSemidef) :
-    let τ : ℝ := ((G⁻¹ * H).trace).re
-    0 ≤ τ ∧ (τ • G - H).PosSemidef := by
   sorry
 
 end MatrixObstructions
@@ -96,15 +89,6 @@ theorem matrix_sdsp_dual_det_monotonicity_unconditional
     (((Hm t + Λp).det).re / ((Hm t₀ + Λp).det).re) *
         sdspQuadFormRe (Jᴴ * (Hm t + Hp t)⁻¹ * J) (y t) ≤
       sdspQuadFormRe (Jᴴ * (Hm t₀ + Hp t₀)⁻¹ * J) (y t₀) := by
-  sorry
-
-theorem matrix_sdsp_primal_det_eigenvalue_bound
-    {H Gp : Matrix m m ℂ} {y : m → ℂ} {det0 F0 : ℝ} {j₀ : m}
-    (hGp : Gp.PosDef) (hH_ge : (H - Gp).PosSemidef) (hdet0 : 0 < det0)
-    (hmin : ∀ j : m, hGp.isHermitian.eigenvalues j₀ ≤ hGp.isHermitian.eigenvalues j)
-    (hmono : (det0 / (Gp.det).re) * sdspQuadFormRe H y ≤ F0) :
-    sdspQuadFormRe 1 y ≤
-      ((∏ j ∈ Finset.univ.erase j₀, hGp.isHermitian.eigenvalues j) / det0) * F0 := by
   sorry
 
 end MatrixCanonical
@@ -157,23 +141,7 @@ theorem weighted_sl_primal_monotonicity_A_nonincreasing
       sdspQuadFormRe (Pm t₀ + Pp t₀) (w t₀) + sdspQuadFormRe (A t₀) (w' t₀) := by
   sorry
 
-theorem psd_mul_inv_mul_le_self {Δ Q : Matrix n n ℂ}
-    (hΔ : Δ.PosSemidef) (hQ : Q.PosDef) (hle : (Q - Δ).PosSemidef) :
-    (Δ - Δ * Q⁻¹ * Δ).PosSemidef := by
-  sorry
-
-theorem matrix_heun_Q_posDef
-    {C X Γp Γm Kp Km : Matrix n n ℂ} {cmin βΓ βK : ℝ}
-    (hcmin : 0 < cmin) (hC_lb : (C * C - (cmin ^ 2) • (1 : Matrix n n ℂ)).PosSemidef)
-    (hβΓ : 0 ≤ βΓ) (hβK : 0 ≤ βK) (hσ : 0 ≤ 1 - βΓ - βK)
-    (hΔ : (C * C + (Γp - Γm) - X + (Kp - Km)).PosSemidef)
-    (hΓp : Γp.PosSemidef) (hKp : Kp.PosSemidef) (hKm : Km.PosSemidef)
-    (hΓm_ub : ((2 * βΓ) • (C * C) - Γm).PosSemidef)
-    (hKp_ub : (βK • (C * C) - Kp).PosSemidef) :
-    ∀ t : ℝ, 1 < t → (matHeunQ C X (Γp - Γm) (Kp - Km) t).PosDef := by
-  sorry
-
-theorem matrix_heun_frobenius_E0_limit
+theorem matrix_heun_stage1_frobenius_and_monotonicity
     {C X Γp Γm Kp Km : Matrix n n ℂ} {cmin βΓ βK : ℝ} {Ψ : ℝ → n → ℂ}
     (hcmin : 0 < cmin) (hC_lb : (C * C - (cmin ^ 2) • (1 : Matrix n n ℂ)).PosSemidef)
     (hβΓ : 0 ≤ βΓ) (hβK : 0 ≤ βK) (hσ : 0 ≤ 1 - βΓ - βK)
@@ -183,25 +151,14 @@ theorem matrix_heun_frobenius_E0_limit
     (hKp_ub : (βK • (C * C) - Kp).PosSemidef)
     (hsol : SolvesMatrixConfluentHeunODE C X (Γp - Γm) (Kp - Km) Ψ) :
     let Ψ' : ℝ → n → ℂ := fun s i => derivWithin (fun u => Ψ u i) (Set.Ici 1) s
-    Tendsto (fun t : ℝ => sdspQuadFormRe 1 (Ψ t) +
-        (t ^ 2 - 1) * sdspQuadFormRe (matHeunQ C X (Γp - Γm) (Kp - Km) t)⁻¹ (Ψ' t))
-      (𝓝[>] (1 : ℝ)) (𝓝 (sdspQuadFormRe 1 (Ψ 1))) := by
-  sorry
-
-theorem matrix_heun_stage1_E0_le
-    {C X Γp Γm Kp Km : Matrix n n ℂ} {cmin βΓ βK : ℝ} {Ψ : ℝ → n → ℂ}
-    (hcmin : 0 < cmin) (hC_lb : (C * C - (cmin ^ 2) • (1 : Matrix n n ℂ)).PosSemidef)
-    (hβΓ : 0 ≤ βΓ) (hβK : 0 ≤ βK) (hσ : 0 ≤ 1 - βΓ - βK)
-    (hΔ : (C * C + (Γp - Γm) - X + (Kp - Km)).PosSemidef)
-    (hΓp : Γp.PosSemidef) (hKp : Kp.PosSemidef) (hKm : Km.PosSemidef)
-    (hΓm_ub : ((2 * βΓ) • (C * C) - Γm).PosSemidef)
-    (hKp_ub : (βK • (C * C) - Kp).PosSemidef)
-    (hsol : SolvesMatrixConfluentHeunODE C X (Γp - Γm) (Kp - Km) Ψ) :
-    let Ψ' : ℝ → n → ℂ := fun s i => derivWithin (fun u => Ψ u i) (Set.Ici 1) s
-    ∀ x : ℝ, 1 < x →
-      sdspQuadFormRe 1 (Ψ x) +
-        (x ^ 2 - 1) * sdspQuadFormRe (matHeunQ C X (Γp - Γm) (Kp - Km) x)⁻¹ (Ψ' x) ≤
-      sdspQuadFormRe 1 (Ψ 1) := by
+    (∀ t : ℝ, 1 < t → (matHeunQ C X (Γp - Γm) (Kp - Km) t).PosDef) ∧
+      Tendsto (fun t : ℝ => sdspQuadFormRe 1 (Ψ t) +
+          (t ^ 2 - 1) * sdspQuadFormRe (matHeunQ C X (Γp - Γm) (Kp - Km) t)⁻¹ (Ψ' t))
+        (𝓝[>] (1 : ℝ)) (𝓝 (sdspQuadFormRe 1 (Ψ 1))) ∧
+      (∀ x : ℝ, 1 < x →
+        sdspQuadFormRe 1 (Ψ x) +
+          (x ^ 2 - 1) * sdspQuadFormRe (matHeunQ C X (Γp - Γm) (Kp - Km) x)⁻¹ (Ψ' x) ≤
+        sdspQuadFormRe 1 (Ψ 1)) := by
   sorry
 
 theorem matrix_heun_sdsp_exterior_decay_c2

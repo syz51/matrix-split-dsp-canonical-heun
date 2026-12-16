@@ -102,7 +102,7 @@ theorem elementary_matrix_heun_type_exterior_decay
   matrix_heun_sdsp_exterior_decay_c2 hcmin hC_lb hβΓ hβK hσ hΔ hΓp hKp hKm hΓm_ub hKp_ub
     ht₀ ht ⟨hΨ_c2, hode⟩ hqmax_psd
 
-/-- **Headline Theorem 4 (Commutativity-Free Matrix Schrödinger Jost Scattering Bound — Theorem 5(2)):**
+/-- **Headline Theorem 4 (Commutativity-Free Matrix Schrödinger Jost Scattering Bound — Corollary 6):**
 For ANY `C²([x₀, ∞))` solution `w` of `-w'' + (V_att + V_rep) w = k² w` (`k > 0`) with
 `V_att ⪯ 0`, `V_att' ⪰ 0`, `V_rep' ⪯ 0`, `k² I - V_rep ≻ 0` (zero commutativity),
 decaying potentials `V_att(s) → 0`, `V_rep(s) → 0`, and textbook Jost vector asymptotics

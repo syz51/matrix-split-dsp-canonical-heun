@@ -21,19 +21,22 @@ import MatrixSplitDSP.Closure.MatrixCanonicalClosure
 
 import MatrixSplitDSP.Defs
 /-!
-# End-to-End C² Closure for Matrix Confluent Heun-Type Stage 1 (Theorem 4(1)–(2))
+# End-to-End C² Closure for Matrix Confluent Heun-Type Stage 1 (Theorem 4(1))
 
 Proves the zero-commutativity Matrix Confluent Heun-Type Stage-1 regularity and Lyapunov foundation
 directly from `SolvesMatrixConfluentHeunODE` (`ContDiffOn ℝ 2` on `[1, ∞)`):
 
-1. `psd_mul_inv_mul_le_self`: Schur-complement matrix dominance `0 ⪯ Δ ⪯ Q, Q ≻ 0 ⟹ Δ Q⁻¹ Δ ⪯ Δ`.
-2. `matHeun_Q_and_Qderiv_props`: Admissibility lower bounds `Q(t) ⪰ Δ + (t - 1)² C²`, `Q(t) ≻ 0`,
-   and `Q'(t) ⪰ 0` for all `t > 1`.
+1. `psd_mul_inv_mul_le_self` (Table-B classical prerequisite): Schur-complement matrix dominance
+   `0 ⪯ Δ ⪯ Q, Q ≻ 0 ⟹ Δ Q⁻¹ Δ ⪯ Δ`.
+2. `matHeun_Q_and_Qderiv_props` & `matrix_heun_Q_posDef`: Admissibility lower bounds
+   `Q(t) ⪰ Δ + (t - 1)² C²`, `Q(t) ≻ 0`, and `Q'(t) ⪰ 0` for all `t > 1`.
 3. `matrix_heun_frobenius_E0_limit`: Unified three-regime Frobenius limit
    `lim_{t → 1⁺} E₀(t) = ‖Ψ(1)‖²` with zero commutativity across bulk, simple TP, and anisotropic
    double TP.
 4. `matrix_heun_stage1_E0_le`: Stage-1 Lyapunov monotonicity `E₀(x) ≤ ‖Ψ(1)‖²` on `(1, ∞)` via
    `hasDerivAt_matrix_inv_of_posDef`.
+5. `matrix_heun_stage1_frobenius_and_monotonicity` (Theorem 4(1) bundled comparator target):
+   combines `∀ t > 1, Q(t) ≻ 0`, `lim_{t → 1⁺} E₀(t) = ‖Ψ(1)‖²`, and `∀ x > 1, E₀(x) ≤ ‖Ψ(1)‖²`.
 
 Stage-2 Matrix Confluent Heun-Type exterior decay (`matrix_heun_sdsp_exterior_decay_c2`) lives in
 `MatrixHeunDecayClosure.lean`, and Matrix Schrödinger Jost bounds live in
@@ -628,6 +631,33 @@ theorem matrix_heun_stage1_E0_le
   refine ge_of_tendsto hlim_E0 ?_
   filter_upwards [Ioo_mem_nhdsGT hx] with s hs
   exact hanti hs.1 hx (le_of_lt hs.2)
+
+/-- **Theorem 4(1) (Unified Three-Regime Matrix Confluent Heun-Type Positivity, Frobenius Limit,
+and Stage-1 Monotonicity):**
+Bundles strict positivity `Q(t) ≻ 0` for `t > 1`, the unified three-regime Frobenius limit
+`lim_{t → 1⁺} E₀(t) = ‖Ψ(1)‖²`, and Stage-1 monotonicity `E₀(x) ≤ ‖Ψ(1)‖²` into one comparator
+target matching Theorem 4(1) of the manuscript 1-to-1. -/
+theorem matrix_heun_stage1_frobenius_and_monotonicity
+    {C X Γp Γm Kp Km : Matrix n n ℂ} {cmin βΓ βK : ℝ} {Ψ : ℝ → n → ℂ}
+    (hcmin : 0 < cmin) (hC_lb : (C * C - (cmin ^ 2) • (1 : Matrix n n ℂ)).PosSemidef)
+    (hβΓ : 0 ≤ βΓ) (hβK : 0 ≤ βK) (hσ : 0 ≤ 1 - βΓ - βK)
+    (hΔ : (C * C + (Γp - Γm) - X + (Kp - Km)).PosSemidef)
+    (hΓp : Γp.PosSemidef) (hKp : Kp.PosSemidef) (hKm : Km.PosSemidef)
+    (hΓm_ub : ((2 * βΓ) • (C * C) - Γm).PosSemidef)
+    (hKp_ub : (βK • (C * C) - Kp).PosSemidef)
+    (hsol : SolvesMatrixConfluentHeunODE C X (Γp - Γm) (Kp - Km) Ψ) :
+    let Ψ' : ℝ → n → ℂ := fun s i => derivWithin (fun u => Ψ u i) (Set.Ici 1) s
+    (∀ t : ℝ, 1 < t → (matHeunQ C X (Γp - Γm) (Kp - Km) t).PosDef) ∧
+      Tendsto (fun t : ℝ => sdspQuadFormRe 1 (Ψ t) +
+          (t ^ 2 - 1) * sdspQuadFormRe (matHeunQ C X (Γp - Γm) (Kp - Km) t)⁻¹ (Ψ' t))
+        (𝓝[>] (1 : ℝ)) (𝓝 (sdspQuadFormRe 1 (Ψ 1))) ∧
+      (∀ x : ℝ, 1 < x →
+        sdspQuadFormRe 1 (Ψ x) +
+          (x ^ 2 - 1) * sdspQuadFormRe (matHeunQ C X (Γp - Γm) (Kp - Km) x)⁻¹ (Ψ' x) ≤
+        sdspQuadFormRe 1 (Ψ 1)) :=
+  ⟨matrix_heun_Q_posDef hcmin hC_lb hβΓ hβK hσ hΔ hΓp hKp hKm hΓm_ub hKp_ub,
+    matrix_heun_frobenius_E0_limit hcmin hC_lb hβΓ hβK hσ hΔ hΓp hKp hKm hΓm_ub hKp_ub hsol,
+    matrix_heun_stage1_E0_le hcmin hC_lb hβΓ hβK hσ hΔ hΓp hKp hKm hΓm_ub hKp_ub hsol⟩
 
 end MatrixConfluentHeun
 

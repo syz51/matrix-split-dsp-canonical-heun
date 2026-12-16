@@ -16,7 +16,7 @@ import MatrixSplitDSP.Closure.MatrixCanonicalClosure
 
 import MatrixSplitDSP.Defs
 /-!
-# End-to-End C² Closure for Matrix Schrödinger Jost Scattering (Theorem 5)
+# End-to-End C² Closure for Matrix Schrödinger Jost Scattering (Theorem 5 & Corollary 6)
 
 Complete pure-Mathlib proof: directly from a `C²([x₀, ∞))` solution `w` of the Matrix Schrödinger equation
 `-w''(x) + (V_att(x) + V_rep(x)) w(x) = k² w(x)` (`k > 0`) with `Filter.atTop` Jost asymptotics
@@ -89,12 +89,6 @@ lemma quadFormRe_inv_eq_push {P : Matrix n n ℂ} (hP : P.PosDef) (w' : n → �
   rw [Matrix.star_mulVec, hPinvh, Matrix.mulVec_mulVec, vecMul_dotProduct_mulVec,
     Matrix.mul_nonsing_inv _ hP_unit, Matrix.mul_one]
 
-/-- **Theorem 5(1) (Matrix Schrödinger Jost Dimension-Free Repulsive-Barrier Bound):**
-For ANY `C²([x₀, ∞))` solution `w` of `-w'' + (V_att + φ B) w = k² w` (`k > 0`) with `V_att ⪯ 0`,
-`V_att' ⪰ 0`, `0 ⪯ B ⪯ I`, `φ(s) < k²`, `φ'(s) ≤ 0` on `[x₀, ∞)`, `φ(s) → 0` as `s → +∞`,
-and Jost dual-energy asymptotics `‖w(s)‖² + Re(w'(s)ᴴ P(s)⁻¹ w'(s)) → 2 ‖v‖²` as `s → +∞`,
-every `x ≥ x₀` satisfies:
-`‖w(x)‖² ≤ 2 / (1 - φ(x) / k²) * ‖v‖²`. -/
 private lemma tendsto_sum_addCommMonoid {ι α : Type*} [AddCommMonoid α] [TopologicalSpace α]
     [ContinuousAdd α] (s : Finset ι) {f : ι → ℝ → α} {a : ι → α}
     (hf : ∀ i ∈ s, Tendsto (f i) atTop (𝓝 (a i))) :
@@ -316,6 +310,12 @@ private lemma tendsto_jost_dual_energy_of_asymptotics
   have heq : sdspQuadFormRe 1 v + sdspQuadFormRe 1 v = 2 * sdspQuadFormRe 1 v := by ring
   rwa [heq] at htot
 
+/-- **Theorem 5 (Matrix Schrödinger Jost Dimension-Free Repulsive-Barrier Bound, from Energy Limit):**
+For ANY `C²([x₀, ∞))` solution `w` of `-w'' + (V_att + φ B) w = k² w` (`k > 0`) with `V_att ⪯ 0`,
+`V_att' ⪰ 0`, `0 ⪯ B ⪯ I`, `φ(s) < k²`, `φ'(s) ≤ 0` on `[x₀, ∞)`, `φ(s) → 0` as `s → +∞`,
+and Jost dual-energy asymptotics `‖w(s)‖² + Re(w'(s)ᴴ P(s)⁻¹ w'(s)) → 2 ‖v‖²` as `s → +∞`,
+every `x ≥ x₀` satisfies:
+`‖w(x)‖² ≤ 2 / (1 - φ(x) / k²) * ‖v‖²`. -/
 private theorem matrix_schrodinger_jost_envelope_bound_of_energy_limit
     {B : Matrix n n ℂ} {Vatt Vatt' : ℝ → Matrix n n ℂ} {φ φ' : ℝ → ℝ}
     {w w' : ℝ → n → ℂ} {v : n → ℂ} {k x₀ x : ℝ}
@@ -434,7 +434,7 @@ private theorem matrix_schrodinger_jost_envelope_bound_of_energy_limit
     dsimp only [α]; ring
   linarith
 
-/-- **Theorem 5(2) (Matrix Schrödinger Jost Determinant Repulsive-Barrier Bound):**
+/-- **Corollary 6 (Matrix Schrödinger Jost Determinant Repulsive-Barrier Bound):**
 For ANY `C²([x₀, ∞))` solution `w` of `-w'' + (V_att + V_rep) w = k² w` (`k > 0`) with `V_att ⪯ 0`,
 `V_att' ⪰ 0`, `V_rep' ⪯ 0`, `G_rep(s) = k² I - V_rep(s) ≻ 0` (ZERO commutativity!),
 `(det G_rep(s)).re → k^{2n}` and Jost dual energy `→ 2 ‖v‖²` as `s → +∞`, every `x ≥ x₀` satisfies:
@@ -531,7 +531,7 @@ private theorem matrix_schrodinger_jost_det_bound_of_energy_limit
   dsimp only [detG, Grep] at hlhs hrhs hdiv
   linarith
 
-/-- **Theorem 5(1) (Matrix Schrödinger Jost Envelope Bound from Textbook Vector Asymptotics):**
+/-- **Theorem 5 (Matrix Schrödinger Jost Envelope Bound from Textbook Vector Asymptotics):**
 For ANY `C²([x₀, ∞))` solution `w` of `-w'' + (V_att + φ B) w = k² w` (`k > 0`) with
 `0 ⪯ B ⪯ I`, `V_att ⪯ 0`, `V_att' ⪰ 0`, `φ < k²`, `φ' ≤ 0`, `V_att(s) → 0`, `φ(s) → 0`,
 and textbook Jost asymptotics `w(s) - exp(i k s) v → 0`, `w'(s) - i k exp(i k s) v → 0`
@@ -572,7 +572,7 @@ theorem matrix_schrodinger_jost_envelope_bound_c2
     hVatt_neg hVatt'_ge hVatt_d hφ_lt hφ'_le hφ_d hφ_lim hw_d hw'_d
     (tendsto_jost_dual_energy_of_asymptotics hk hP_lim hw_jost hw'_jost)
 
-/-- **Theorem 5(2) (Matrix Schrödinger Jost Determinant Bound from Textbook Vector Asymptotics):**
+/-- **Corollary 6 (Matrix Schrödinger Jost Determinant Bound from Textbook Vector Asymptotics):**
 For ANY `C²([x₀, ∞))` solution `w` of `-w'' + (V_att + V_rep) w = k² w` (`k > 0`) with
 `V_att ⪯ 0`, `V_att' ⪰ 0`, `V_rep' ⪯ 0`, `k² I - V_rep ≻ 0` (ZERO commutativity!),
 `V_att(s) → 0`, `V_rep(s) → 0`, and textbook Jost asymptotics `w(s) - exp(i k s) v → 0`,

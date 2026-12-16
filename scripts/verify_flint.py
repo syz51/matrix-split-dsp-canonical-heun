@@ -149,8 +149,8 @@ def verify_matrix_schrodinger_jost_scaling() -> None:
         expected = arb(2 * (2**dim))
         assert abs(det_factor - expected) < arb("1e-50")
         print(
-            f"    n={dim}: attractive-only = 2, Thm 5(1) envelope = {env_factor.str(6)}, "
-            f"Thm 5(2) det = {det_factor.str(8)}"
+            f"    n={dim}: attractive-only = 2, Thm 5 envelope = {env_factor.str(6)}, "
+            f"Cor 6 det = {det_factor.str(8)}"
         )
 
     # 4c. Noncommuting 2x2 repulsive + attractive scattering example at k = 2, x = 2
@@ -179,8 +179,8 @@ def verify_matrix_schrodinger_jost_scaling() -> None:
     assert abs(jost_env_a - arb(64) / arb(29)) < arb("1e-50")
     assert jost_env_a < jost_det_a
     print(
-        f"  Noncommuting 2x2 (k=2, x=2): Thm 5(1) envelope = 64/29 = {jost_env_a.str(10)} < "
-        f"Thm 5(2) det = 2048/899 = {jost_det_a.str(10)}  [OK]"
+        f"  Noncommuting 2x2 (k=2, x=2): Thm 5 envelope = 64/29 = {jost_env_a.str(10)} < "
+        f"Cor 6 det = 2048/899 = {jost_det_a.str(10)}  [OK]"
     )
 
 

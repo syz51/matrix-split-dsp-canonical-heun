@@ -44,7 +44,7 @@ Establishes the algebraic, matrix-analytic, and calculus core of noncommutative 
      yields `(ω · Re(yᴴ Jᴴ H⁻¹ J y))' ≤ 0`, eliminating the `∏_{j=2}^n μ_j(t)` confining penalty.
    - `weighted_sl_canonical_embedding`: embeds `(A w')' + P w = 0` via `J = [[0, I], [-I, 0]]`,
      `H = diag(P, A⁻¹)` and verifies primal/dual energy identities.
-   - `matrix_sdsp_amplitude_bound_primal`, `matrix_sdsp_amplitude_bound_dual`, and
+   - `matrix_sdsp_amplitude_bound_primal` and `matrix_sdsp_amplitude_bound_dual`.
 
 4. **Part 4 (Theorems 4 & 5 — Dimension-Free Matrix Confluent Heun-Type & Matrix Schrödinger Envelopes):**
    - `matrix_heun_envelope_loewner_ineq`: exact zero-commutativity factorization proving
@@ -1139,7 +1139,7 @@ private theorem sym_quad_2x2_le_lmax {A B D X Y : ℝ} (hB : B ≠ 0) :
     nlinarith [sq_nonneg ((lam - A) * X - B * Y)]
   nlinarith
 
-/-- **Theorem 3a (Exact General-`t₀` `2 × 2` Quadratic-Form Matching):**
+/-- **Exact General-`t₀` `2 × 2` Quadratic-Form Matching:**
 For ANY `t₀ > 1`, ANY `q₀ > 0`, and ANY `ψ₀, ψ'₀ : ℝ`,
 `ℱ(t₀) = (q₀ / u₀ + 1 / u₀^2) w₀^2 + w'₀^2 ≤ heunLmax u₀ q₀ * (ψ₀^2 + (u₀ / q₀) ψ'₀^2)`
 where `u₀ = t₀^2 - 1`. -/
@@ -1271,7 +1271,7 @@ private lemma quadFormRe_unitary_diagonal {n : Type*} [Fintype n] [DecidableEq n
   have h1 : star z * ((d i : ℂ) * z) = (d i : ℂ) * (star z * z) := by ring
   rw [Pi.star_apply, h1, star_mul_self_eq_norm_sq, ← Complex.ofReal_mul, Complex.ofReal_re]
 
-/-- **`Q(t₀)`-Eigenbasis Matching Reduction to `MatrixSplitDSP.lean`:**
+/-- **`Q(t₀)`-Eigenbasis Matching Reduction:**
 For any `Q₀.PosDef` with spectral upper bound `∀ i, hQ₀.1.eigenvalues i ≤ qmax`, at `t₀ > 1`
 (`u₀ = t₀² - 1`), `w₀ = √u₀ ψ₀`, `w'₀ = (t₀ / √u₀) ψ₀ + √u₀ ψ'₀`,
 `ℱ(t₀) = w₀ᴴ (Q₀ / u₀ + I / u₀²) w₀ + ‖w'₀‖² ≤ heunLmax u₀ qmax * (‖ψ₀‖² + u₀ (ψ'₀)ᴴ Q₀⁻¹ ψ'₀)`. -/
@@ -1363,7 +1363,7 @@ theorem matrix_Q0_eigenbasis_matching {n : Type*} [Fintype n] [DecidableEq n]
   exact le_trans hmode (mul_le_mul_of_nonneg_right hmono_q he_nn)
 
 /-- **Matrix Confluent Heun-Type Simple Turning-Point Ceiling (`C_mat ≤ 2 / √(σ_mat c)`):**
-Direct dimension-free bound matching `MatrixSplitDSP.heun_simple_tp_bound` identically. -/
+Direct dimension-free bound for the simple turning-point matching radius `t₀ = √(1 + 1/c)`. -/
 theorem matrix_heun_simple_tp_ceiling {c βΓ βK qmax : ℝ}
     (hc : 2 ≤ c) (hβΓ : 0 ≤ βΓ) (hβK : 0 ≤ βK)
     (hσ : 0 < 1 - βΓ - βK) (hq : qmax ≤ c) :

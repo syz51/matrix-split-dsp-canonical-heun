@@ -19,7 +19,7 @@ import MatrixSplitDSP.Closure.MatrixHeunStage1Closure
 
 import MatrixSplitDSP.Defs
 /-!
-# End-to-End C² Closure for Matrix Confluent Heun-Type Exterior Decay (Theorem 4(3))
+# End-to-End C² Closure for Matrix Confluent Heun-Type Exterior Decay (Theorem 4(2))
 
 Combines Stage-1 Matrix Lyapunov monotonicity (`MatrixHeunStage1Closure.matrix_heun_stage1_E0_le`),
 `Q(t₀)`-eigenbasis matching (`MatrixSplitDualSoninPolya.matrix_Q0_eigenbasis_matching`), and
@@ -42,7 +42,7 @@ private lemma isHermitian_smul_real {n : Type*} [Fintype n] {M : Matrix n n ℂ}
     (hM : M.IsHermitian) (r : ℝ) : (r • M).IsHermitian := by
   rw [Matrix.IsHermitian, Matrix.conjTranspose_smul, star_trivial, hM.eq]
 
-/-- **Theorem 4(3) (End-to-End `C²` Matrix Confluent Heun-Type Exterior Decay):**
+/-- **Theorem 4(2) (End-to-End `C²` Matrix Confluent Heun-Type Exterior Decay):**
 For ANY `C²([1, ∞))` solution `Ψ` of `((t^2 - 1) Ψ')' + Q(t) Ψ = 0` (`C^2 ⪰ cmin^2 I`, `Δ ⪰ 0`,
 `Γ₋ ⪯ 2 β_Γ C^2`, `K₊ ⪯ β_K C^2`, `1 - β_Γ - β_K ≥ 0`, ZERO commutativity!), ANY `t₀ > 1` with
 `Q(t₀) ⪯ qmax I`, and ANY `t > 1`:
